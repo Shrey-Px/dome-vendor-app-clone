@@ -1,0 +1,13 @@
+<div class="dome-container">
+    <ngx-ui-loader></ngx-ui-loader>
+    <app-header [url]="currentUrl"></app-header>
+    <main class="main">
+        <section class="title-container">
+            <app-title [venueDetails]="venue.venueDetails" *ngIf="currentUrl.includes('dome')"></app-title>
+        </section>
+        <section class="contents-container">
+            <router-outlet></router-outlet>
+        </section>
+    </main>
+    <app-footer></app-footer>
+</div>

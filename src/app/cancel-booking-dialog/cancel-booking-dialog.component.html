@@ -1,0 +1,27 @@
+<div class="cancel-booking-container">
+  <span mat-dialog-title class="title">Cancel Booking</span>
+  <div mat-dialog-content class="content">
+    <div class="email">
+      <span>Email ID</span>
+      <input class="email-id-input" type="text" [value]="emailId()" name="emailId" autocomplete="off" spellcheck="false"
+        autocorrect="off" autocapitalize="off" placeholder="Enter your Email ID" (input)="isValidEmail(emailId())"
+        (input)="emailId.set($any($event.target).value)">
+    </div>
+    <div *ngIf="otpSent" class="otp">
+      <span>OTP sent to <span class="given-email">{{ emailId() }}</span></span>
+      <div class="otp-box">
+        <input *ngFor="let o of otpInputs; let i = index" type="text" maxlength="1" class="otp-input"
+          [(ngModel)]="otp[i]" (input)="autoFocusNext($event, i)" (keydown)="autoBackspace($event, i)" />
+      </div>
+      <span class="resend">
+        Didn’t get it? <a (click)="sendOtp()">Resend</a>
+      </span>
+    </div>
+  </div>
+  <div class="action-buttons" mat-dialog-actions align="end">
+    <button class="back" (click)="onCancel()">Back</button>
+    <button class="confirm" (click)="sendOtp()" mat-button [disabled]="!isEmailValid" *ngIf="!otpSent">Send OTP</button>
+    <button class="confirm" (click)="verifyOtp()" mat-button [disabled]="otp.join('').length < 6" *ngIf="otpSent">Verify
+      OTP</button>
+  </div>
+</div>

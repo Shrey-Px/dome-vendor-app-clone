@@ -1,0 +1,47 @@
+.dome-container {
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    min-height: 100vh;
+    max-height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    // overflow: hidden;
+    line-height: 100%;
+    letter-spacing: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #374151 transparent;
+}
+
+app-header {
+    border-bottom: 1px solid rgba(229, 231, 235, 1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: white;
+}
+
+app-footer {
+    position: sticky;
+    bottom: 0;
+}
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    // overflow: hidden;
+    background-color: rgba(229, 231, 235, 0.1);
+    padding: 10px 0;
+
+    .contents-container {
+        padding: 20px 0;
+        margin: 0 40px;
+    }
+}
+
+.dome-container.blur {
+  filter: blur(5px);
+  transition: filter 0.3s ease;
+}

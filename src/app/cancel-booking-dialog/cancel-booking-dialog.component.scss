@@ -1,0 +1,131 @@
+.cancel-booking-container {
+
+    .title {
+        font-family: 'Figtree', sans-serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: #EF2F50;
+        border-bottom: 1px solid rgba(229, 231, 235, 1);
+    }
+
+    .content {
+        margin-top: 10px;
+
+        span {
+            font-family: 'Figtree', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0;
+            color: #2F4858;
+        }
+
+        .email-id-input {
+            width: 100%;
+            height: 39px;
+            font-size: 14px;
+            border-radius: 10px;
+            margin: 4px 0 10px 0;
+            padding: 0 10px;
+            color: #6B7280;
+            border: 1px solid rgba(229, 231, 235, 1);
+            transition: all 0.3s ease;
+            outline: none;
+            background: transparent;
+            text-decoration: none;
+
+            &:focus {
+                border: 1px solid #c2185b;
+                caret-color: #c2185b;
+            }
+        }
+
+        .otp-box {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .otp-input {
+            width: 40px;
+            height: 45px;
+            font-size: 20px;
+            text-align: center;
+            border: 1px solid rgba(229, 231, 235, 1);
+            border-radius: 8px;
+        }
+
+        .otp-input:focus {
+            border-color: #EF2F50;
+            outline: none;
+        }
+
+        .given-email {
+            color: #EF2F50;
+            font-weight: 700;
+        }
+
+        .resend {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .resend a {
+            color: #EF2F50;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend a:hover {
+            color: #c2185b;
+            transform: scale(1.05);
+        }
+
+    }
+
+    .action-buttons {
+        padding-bottom: 16px;
+
+        button:disabled {
+            background: #ddd !important;
+            color: #6B7280 !important;
+            border-color: #ddd !important;
+            cursor: not-allowed;
+        }
+
+        .back,
+        .confirm {
+            font-family: 'Figtree', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(229, 231, 235, 1);
+            color: #2F4858;
+            background-color: #ffffff;
+            width: 165px;
+            height: 31px;
+            border-radius: 14px;
+            margin: 0 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .confirm {
+            border: 1px solid #EF2F50;
+            background-color: #EF2F50;
+            color: #ffffff;
+        }
+
+        .back:hover {
+            border: 1px solid #EF2F50;
+            color: #EF2F50;
+            transform: scale(1.05);
+        }
+
+        .confirm:hover {
+            background: linear-gradient(45deg, #EF2F50, #c2185b);
+            color: #ffffff;
+            border: 1px solid #EF2F50;
+            transform: scale(1.05);
+        }
+    }
+}

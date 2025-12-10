@@ -1,0 +1,200 @@
+<div class="dashboard-container">
+    <div class="vendor-dashboard">
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <span>Today's Bookings</span>
+                <span class="material-icons icon calendar">event</span>
+            </div>
+            <div class="dashboard-card-value"><span>{{ todayBookings }}</span></div>
+        </div>
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <span>This Month</span>
+                <span class="material-icons icon users">group</span>
+            </div>
+            <div class="dashboard-card-value"><span>{{ monthBookings }}</span></div>
+        </div>
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <span>Viewing Date</span>
+                <span class="material-icons icon clock">schedule</span>
+            </div>
+            <div class="dashboard-card-value viewing-date"><span>{{ selectedDate | date:'EEEE' }}</span></div>
+        </div>
+    </div>
+    <div class="switcher">
+        <div class="game-booking-details-view-switcher">
+            <div class="title"><span>Booking View</span></div>
+            <div class="game-bookings-selection-control">
+                <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let view of views"
+                    [class.active]="view === gameSelectedBookingView" (click)="gameSessionBookingView(view)">
+                    <ng-container [ngSwitch]="view">
+                        <ng-container *ngSwitchCase="'Grid'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon grid-icon">
+                                <rect x="3" y="3" width="7" height="7" rx="2" />
+                                <rect x="14" y="3" width="7" height="7" rx="2" />
+                                <rect x="3" y="14" width="7" height="7" rx="2" />
+                                <rect x="14" y="14" width="7" height="7" rx="2" />
+                            </svg>
+                            Grid
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'Court'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon court-layout-icon">
+                                <rect x="3" y="3" width="18" height="6" rx="2" />
+                                <rect x="3" y="12" width="10" height="9" rx="2" />
+                                <rect x="15" y="12" width="6" height="9" rx="2" />
+                            </svg>
+                            Court
+                        </ng-container>
+                        <span *ngSwitchDefault>{{ view }}</span>
+                    </ng-container>
+                </button>
+                <div class="active-background" [style.left.%]="activePosition"></div>
+            </div>
+
+        </div>
+        <div class="booking-type-switcher">
+            <!-- <div class="title"><span>Booking</span></div> -->
+            <div class="game-bookings-selection-control">
+                <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let type of bookingTypes"
+                    [class.active]="type === selectedBookingType" (click)="clickBookingType(type)">
+                    <ng-container [ngSwitch]="type">
+                        <ng-container *ngSwitchCase="'Create New'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                <line x1="12" y1="14" x2="12" y2="20"></line>
+                                <line x1="9" y1="17" x2="15" y2="17"></line>
+                            </svg>
+                            Create Booking
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'Update'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                <path d="M14 15l4-4 2 2-4 4-2 .5.5-2z"></path>
+                            </svg>
+                            Update Booking
+                        </ng-container>
+                        <span *ngSwitchDefault>{{ type }}</span>
+                    </ng-container>
+                </button>
+                <div class="active-background" [style.left.%]="activeBookingPosition"></div>
+            </div>
+        </div>
+    </div>
+    <div class="date-slide-wrapper">
+        <div class="date-slider-header">
+            <div class="left-arrow" (click)="decDate()" [class.disabled]="minDateMatches">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 6L9 12L15 18" stroke="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div class="date-display" aria-live="polite" aria-atomic="true">
+                <span class="date">{{ selectedDate | date:'EEEE, MMMM d, yyyy' }}</span>
+                <span class="vendor-dt-txt">Calendar View</span>
+            </div>
+            <div class="right-arrow" (click)="incDate()" [class.disabled]="maxDateMatches">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 6L15 12L9 18" stroke="" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+        <div><button class="today-btn" (click)="resetToToday()">Today</button></div>
+    </div>
+    <div class="game-slot-status-wrapper" *ngIf="selectedBookingType === 'Create New'">
+        <table class="game-status-table">
+            <thead>
+                <tr>
+                    <th class="time-column left-sticky-time sticky-top-header">Time</th>
+                    <th *ngFor="let court of allcourts" class="court-header sticky-top-header">
+                        <span class="court-name">{{ court.field_name }}</span>
+                        <span class="game-name">{{ game_slot_data.name }}</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let slotData of statusData;">
+                    <td class="time-column left-sticky-time time">
+                        {{ slotData?.slot }}
+                    </td>
+                    <td *ngFor="let court of slotData?.courts;" class="slot">
+                        <span class="status"
+                            [ngClass]="isFutureTime(slotData?.slot)?(court?.status):(court?.status)+' disabled'"
+                            (click)="isFutureTime(slotData?.slot) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)">
+                            {{ court?.status | titlecase }}
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="legend-status" *ngIf="selectedBookingType === 'Create New'">
+        <div class="legend-status-item">
+            <span class="legend-status-box available"></span> Available
+        </div>
+        <div class="legend-status-item">
+            <span class="legend-status-box booked"></span> Booked
+        </div>
+        <!-- <div class="legend-status-item">
+            <span class="legend-status-box blocked"></span> Blocked
+        </div> -->
+        <div class="legend-status-item">
+            <span>{{timeSlots[0]}} - {{getNextHour(timeSlots[timeSlots?.length -1 ])}} ({{dayType}})</span>
+        </div>
+    </div>
+    <div class="all-bookings" *ngIf="selectedBookingType === 'Update'">
+        <div class="bookings-header"><span>All Bookings</span>
+        </div>
+        <div class="grid-container" *ngIf="filteredBookings.length > 0">
+            <div class="booking-card" *ngFor="let booking of filteredBookings">
+                <div class="header">
+                    <span class="booking-id">#{{ booking?.bookingId }}</span>
+                </div>
+                <div class="content">
+                    <p><strong>Customer:</strong> {{ booking?.booking_details?.customerName }}</p>
+                    <p><strong>Date:</strong> {{ bookingsDate }}</p>
+                    <p><strong>Timing:</strong> {{ getTime(booking?.booking_details?.startTime) }} - {{
+                        getTime(booking?.booking_details?.endTime) }}</p>
+                    <p><strong>Court:</strong> {{ booking?.booking_details?.fieldName }}</p>
+                    <p><strong>Sport:</strong> {{ game_name }}</p>
+                    <p><strong>Amount:</strong> ${{ booking?.booking_details?.totalPrice }}</p>
+                </div>
+                <div class="edit">
+                    <div>
+                        <span class="status" [ngClass]="booking?.booking_details.bookingStatus.toLowerCase()">{{
+                            booking?.booking_details.bookingStatus }}</span>
+                    </div>
+                    <div class="action-icons">
+                        <svg *ngIf="booking?.booking_details.bookingStatus==='Booked'" class="cancel-icon"
+                            matTooltip="Cancel Booking" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            viewBox="0 0 24 24" fill="none" (click)="cancelBooking(booking?.bookingId)" stroke="#EF2F50"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-trash-2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14H6L5 6"></path>
+                            <path d="M10 11v6"></path>
+                            <path d="M14 11v6"></path>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                        </svg>
+                        <svg *ngIf="booking?.booking_details.bookingStatus==='Booked'" width="24" height="24"
+                            (click)="updateBooking(booking?.booking_details)" viewBox="0 0 24 24" fill="none"
+                            stroke="#EF2F50" stroke-width="2" matTooltip="Edit booking" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                            <path d="M14 15l4-4 2 2-4 4-2 .5.5-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="no-booking" *ngIf="filteredBookings.length === 0">
+            <span>No Bookings available</span>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+<div class="payment-success-container">
+    <div class="success">
+        <div class="checkmark-container" @checkAni>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100" height="100">
+                <circle cx="32" cy="32" r="30" fill="#4CAF50" />
+
+                <path d="M18 34 L28 44 L46 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"
+                    stroke-linejoin="round" stroke-dasharray="48" stroke-dashoffset="48">
+                    <animate attributeName="stroke-dashoffset" from="48" to="0" dur="0.5s" fill="freeze" />
+                </path>
+                <animateTransform attributeName="transform" type="scale" values="0.8;1.2;1" keyTimes="0;0.7;1"
+                    dur="0.5s" begin="0s" fill="freeze" />
+            </svg>
+        </div>
+        <span class="payment-title">Booking Successful</span>
+        <span>Thank you for your booking!</span>
+        <div class="buttons">
+            <button (click)="goToHome()">Done</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,12 @@
+<div class="confirmation-popover-container">
+    <span mat-dialog-title class="title">Confirmation</span>
+    <div mat-dialog-content class="content">
+        <div>
+            <span>Are you sure you want to cancel?</span>
+        </div>
+    </div>
+    <div class="action-buttons" mat-dialog-actions align="end">
+        <button class="back" (click)="onCancel()">No</button>
+        <button class="confirm" (click)="onConfirm()">Yes</button>
+    </div>
+</div>

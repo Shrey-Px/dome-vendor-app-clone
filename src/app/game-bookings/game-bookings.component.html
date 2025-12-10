@@ -1,0 +1,24 @@
+<div class="bookings-container">
+    <div class="bookings-header"><span>Your Bookings</span>
+    </div>
+    <div class="grid-container" *ngIf="bookings.length > 0">
+        <div class="booking-card" *ngFor="let booking of bookings">
+            <div class="header">
+                <span class="booking-id">#{{ booking?.bookingId }}</span>
+            </div>
+            <div class="content">
+                <p><strong>Name:</strong> {{ booking?.booking_details?.customerName }}</p>
+                <p><strong>Email:</strong> {{booking.booking_details.customerEmail}}</p>
+                <p><strong>Booking Date:</strong> {{ (booking?.booking_details?.startTime).split('T')[0] }}</p>
+                <p><strong>Timing:</strong> {{ getTime(booking?.booking_details?.startTime) }} - {{
+                    getTime(booking?.booking_details?.endTime) }}</p>
+                <p><strong>Court:</strong> {{ booking?.booking_details?.fieldName }}</p>
+                <p><strong>Sport:</strong> {{ booking?.booking_details?.gameName }}</p>
+                <p><strong>Amount:</strong> ${{ booking?.booking_details?.totalPrice }}</p>
+            </div>
+            <div class="cancel-booking"><button *ngIf="booking.booking_details.bookingStatus === 'Booked'"
+                    (click)="cancelBooking(booking.bookingId)">Cancel Booking</button></div>
+        </div>
+    </div>
+    <div class="no-bookings" *ngIf="bookings.length === 0"><span>No Bookings Available</span></div>
+</div>

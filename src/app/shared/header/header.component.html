@@ -1,0 +1,16 @@
+<header class="app-header">
+    <div class="logo-booking-container">
+        <div class="dome-logo"> <img src="assets/img/dome_logo.png" alt="Logo" alt="Dome app logo" class="logo" (click)="goToHomeScreen()"
+                aria-hidden="false" />
+        </div>
+        <div class="bkg-and-cancel-game" *ngIf="url.includes('dome')">
+            <!-- <button class="booking" (click)="goToSlotBooking()"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                    fill="white">
+                    <rect x="11" y="4" width="2" height="16" />
+                    <rect x="4" y="11" width="16" height="2" />
+                </svg>
+                Create New Booking</button> -->
+            <button class="cancel" (click)="openCancelBookingDialog()">Cancel Booking</button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,311 @@
+.bookings-details-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    font-family: 'Figtree', sans-serif;
+
+    .booking-details {
+        height: 100%;
+        width: 50%;
+        background-color: #7676801F;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        border-radius: 10px;
+
+        .booking-status-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0 40px;
+
+            .dots-line {
+                position: absolute;
+                top: 50%;
+                left: calc(20px + 20px);
+                right: calc(20px + 20px);
+                height: 3px;
+                background-color: #EF2F50;
+                transform: translateY(-50%);
+                z-index: 1;
+                border-radius: 2px;
+            }
+
+            .dots {
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                position: relative;
+            }
+
+            .dot-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                position: relative;
+                width: 94px;
+            }
+
+            .dot {
+                width: 30px;
+                height: 30px;
+                background-color: #EF2F50;
+                color: white;
+                border-radius: 50%;
+                font-weight: 700;
+                font-size: 12px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2;
+                position: relative;
+            }
+
+            .status {
+                margin-top: 8px;
+                font-size: 12px;
+                font-weight: 400;
+                color: #EF2F50;
+                white-space: nowrap;
+                text-align: center;
+            }
+
+            .line {
+                position: absolute;
+                top: 14px;
+                left: 67px;
+                height: 3px;
+                background-color: #EF2F50;
+                width: 54px;
+                z-index: 1;
+                border-radius: 2px;
+            }
+
+            .last-step {
+                background-color: rgba(118, 118, 128, 0.1215686275);
+                color: #767680;
+            }
+
+            .last-step-status {
+                color: #6B7280;
+            }
+        }
+
+        .details {
+            background-color: #ffffff;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+
+            .title-and-navigation {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+
+                .title {
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #2F4858;
+                }
+
+                .navigation {
+                    display: flex;
+                    flex-direction: row;
+                    cursor: pointer;
+
+                    .left-svg {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                    }
+
+                    .back-to-booking {
+                        font-size: 12px;
+                        font-weight: 400;
+                        color: #EF2F50;
+                        padding-left: 6px;
+                    }
+
+                    &:hover {
+
+                        .back-to-booking,
+                        svg path {
+                            color: #c62842;
+                            fill: #c62842;
+                        }
+
+                        transform: scale(1.05);
+                    }
+                }
+            }
+
+            .booking-summary {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                text-align: center;
+                margin: 16px 0px;
+                border-radius: 10px;
+
+                .summary {
+                    display: flex;
+                    flex-direction: column;
+                    background-color: #7676801F;
+                    text-align: center;
+                    border-radius: 10px;
+                    padding: 10px;
+
+                    .title {
+                        font-weight: 600;
+                        color: #2F4858;
+                    }
+
+                    span {
+                        font-size: 14px;
+                        font-weight: 400;
+                        color: #6B7280;
+                        padding-top: 6px;
+                    }
+
+                    .rental-fees,
+                    .total {
+                        display: flex;
+                        flex-direction: row;
+                        justify-content: space-between;
+                        border-top: 1px solid rgba(229, 231, 235, 1);
+                        padding-top: 6px;
+                        margin-top: 6px;
+                    }
+
+                    .rental-fees {
+                        display: flex;
+                        flex-direction: column;
+                    }
+
+                    .total .value span {
+                        color: #EF2F50;
+                    }
+
+                    .court-rental,
+                    .service-fee,
+                    .tax,
+                    .sub-total {
+                        display: flex;
+                        flex-direction: row;
+                        justify-content: space-between;
+                    }
+
+                    .total span {
+                        font-weight: 700;
+                        color: #2F4858;
+                    }
+                }
+
+                .user-details {
+                    font-size: 14px;
+                    color: #6B7280;
+                    padding: 10px 0;
+
+                    .row {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 6px;
+                        margin-bottom: 10px;
+
+                        label {
+                            display: flex;
+                            align-items: center;
+
+                            svg {
+                                padding-right: 2px;
+                            }
+                        }
+
+                        .asterisk {
+                            color: #EF2F50;
+                            padding-left: 2px;
+                        }
+
+                        input {
+                            height: 39px;
+                            width: 100%;
+                            border-radius: 10px;
+                            padding: 0 10px;
+                            color: #000000;
+                            background: transparent;
+                            border: 1px solid rgba(229, 231, 235, 1);
+                            transition: all 0.3s ease;
+                            outline: none;
+                            text-decoration: none;
+
+
+                            &:focus-visible {
+                                border: 1px solid #EF2F50;
+                                caret-color: #EF2F50;
+                            }
+                        }
+
+                        .discount-apply {
+                            display: flex;
+                            width: 100%;
+                            gap: 10px;
+                            text-align: center;
+
+                            input {
+                                width: 80%;
+                            }
+
+                            button {
+                                width: 20%;
+                            }
+                        }
+
+                        .error {
+                            color: #EF2F50;
+                            font-size: 10px;
+                        }
+                    }
+                }
+
+                .update-booking {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding-top: 20px;
+                }
+
+                button {
+                    height: 39px;
+                    width: 50%;
+                    padding: 0 10px;
+                    border-radius: 10px;
+                    color: #ffffff;
+                    cursor: pointer;
+                    background-color: #EF2F50;
+                    border: 1px solid #EF2F50;
+
+                    &:hover {
+                        background: linear-gradient(45deg, #EF2F50, #c2185b);
+                        border-color: #c62842;
+                        transform: scale(1.05);
+                    }
+                }
+
+                button:disabled,
+                button:disabled:hover {
+                    background: rgba(118, 118, 128, 0.1215686275);
+                    border-color: rgba(118, 118, 128, 0.1215686275);
+                    color: #6B7280;
+                    cursor: not-allowed;
+                    opacity: 0.6;
+                }
+            }
+        }
+    }
+}

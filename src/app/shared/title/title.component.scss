@@ -1,0 +1,21 @@
+.title-address {
+    margin: 0 40px;
+    font-family: 'Figtree', sans-serif;
+
+    span {
+        display: block;
+        padding-top: 10px;
+    }
+
+    .title {
+        font-size: 20px;
+        color: #2F4858;
+        font-weight: 600;
+    }
+
+    .address {
+        font-size: 16px;
+        color: #6B7280;
+        font-weight: 400;
+    }
+}

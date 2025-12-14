@@ -30,6 +30,6 @@ export class PaymentSuccessComponent {
   ngOnInit(): void { }
 
   goToHome() {
-    this.router.navigate(['/dome']);
+    this.router.navigate(['/vision-badminton/Home']);
   }
 }

@@ -16,26 +16,26 @@ const redirectToHome: CanActivateFn = () => {
   return router.parseUrl('/');
 }
 const routes: Routes = [
-  { path: 'dome', component: HomeScreenComponent },
+  { path: 'vision-badminton/Home', component: HomeScreenComponent },
   {
-    path: 'completebookingdetails', component: BookingDetailsComponent,
+    path: 'vision-badminton',
+    children: [
+      { path: 'dashboard', component: GameSlotDetailsComponent },
+      {
+        path: 'completeYourBooking', component: BookingDetailsComponent,
+      },
+      { path: 'slotbooking', component: SlotBookingScreenComponent },
+      {
+        path: 'paymentSuccess', component: PaymentSuccessComponent,
+      },
+      {
+        path: 'cancelbookings', component: GameBookingsComponent,
+        canActivate: [redirectToHome]
+      }
+    ],
   },
-  {
-    path: 'dome',
-    children: [{ path: 'dashboard', component: GameSlotDetailsComponent }],
-  },
-  {
-    path: 'paymentSuccess', component: PaymentSuccessComponent
-  },
-  {
-    path: 'slotbooking', component: SlotBookingScreenComponent,
-  },
-  {
-    path: 'cancelbookings', component: GameBookingsComponent,
-    canActivate: [redirectToHome]
-  },
-  { path: '', redirectTo: 'dome', pathMatch: 'full' },
-  { path: '**', redirectTo: 'dome' }
+  { path: '', redirectTo: 'vision-badminton/Home', pathMatch: 'full' },
+  { path: '**', redirectTo: 'vision-badminton/Home' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

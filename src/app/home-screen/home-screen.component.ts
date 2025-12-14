@@ -82,7 +82,7 @@ export class HomeScreenComponent {
   }
 
   goToSlotAvailabilityScreen(gameName: any) {
-    this.router.navigate(['/dome/dashboard'], {
+    this.router.navigate(['/vision-badminton/dashboard'], {
       queryParams: { name: gameName }
     });
   }

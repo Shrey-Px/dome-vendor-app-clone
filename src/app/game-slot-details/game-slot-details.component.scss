@@ -271,7 +271,7 @@
         border: 1px solid rgba(229, 231, 235, 1);
         background: rgba(249, 250, 251, 1);
         scrollbar-width: thin;
-        scrollbar-color: #374151  transparent;
+        scrollbar-color: #374151 transparent;
 
         .game-status-table {
             width: max-content;
@@ -364,6 +364,7 @@
             }
 
             .disabled {
+                color: #4b8b76;
                 cursor: not-allowed !important;
                 opacity: 0.5;
 

@@ -1,16 +1,17 @@
 <header class="app-header">
     <div class="logo-booking-container">
-        <div class="dome-logo"> <img src="assets/img/dome_logo.png" alt="Logo" alt="Dome app logo" class="logo" (click)="goToHomeScreen()"
-                aria-hidden="false" />
+        <div class="dome-logo"> <img src="assets/img/dome_logo.png" alt="Logo" alt="Dome app logo" class="logo"
+                (click)="goToHomeScreen()" aria-hidden="false" />
         </div>
-        <div class="bkg-and-cancel-game" *ngIf="url.includes('dome')">
-            <!-- <button class="booking" (click)="goToSlotBooking()"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                    fill="white">
-                    <rect x="11" y="4" width="2" height="16" />
-                    <rect x="4" y="11" width="16" height="2" />
+        <div class="bkg-and-cancel-game">
+            <button class="cancel" (click)="openCancelBookingDialog()"
+                *ngIf="url.includes('vision-badminton/Home') || url.includes('/dashboard') || url.includes('/slotbooking')">
+                Cancel Your Booking</button>
+            <button class="booking" (click)="goToHomeScreen()" *ngIf="!url.includes('/Home')">
+                <svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 3L2 11H5V21H10V15H14V21H19V11H22L12 3Z" fill="white" />
                 </svg>
-                Create New Booking</button> -->
-            <button class="cancel" (click)="openCancelBookingDialog()">Cancel Booking</button>
+                Back To Home</button>
         </div>
     </div>
 </header>

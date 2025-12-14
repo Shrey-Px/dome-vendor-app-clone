@@ -52,7 +52,7 @@ export class CancelBookingDialogComponent {
           next: (res: any) => {
             this.dialogRef.close(true);
             this.domeService.allowAccess();
-            this.router.navigate(['/cancelbookings'], {
+            this.router.navigate(['/vision-badminton/cancelbookings'], {
               state: { bookings: res?.data }
             });
           },

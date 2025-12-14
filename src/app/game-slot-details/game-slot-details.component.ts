@@ -83,7 +83,7 @@ export class GameSlotDetailsComponent {
   gameSessionBookingView(view: string) {
     this.gameSelectedBookingView = view;
     if (view === 'Court') {
-      this.router.navigate(['/slotbooking'], {
+      this.router.navigate(['/vision-badminton/slotbooking'], {
         state: { game_name: this.game_name, type: 'new' }
       });
     }
@@ -256,7 +256,7 @@ export class GameSlotDetailsComponent {
     };
     const dateTimeRange = this.generatingDateTimeRange(this.bookingsDate,
       this.to24HourFormat(timeSlot), 30);
-    this.router.navigate(['/completebookingdetails'], {
+    this.router.navigate(['/vision-badminton/completeYourBooking'], {
       state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange: dateTimeRange, dayType: this.dayType, bookingType: 'single' }
     });
   }
@@ -291,7 +291,7 @@ export class GameSlotDetailsComponent {
       "slotDateValue": this.bookingsDate,
       "bookingID": bookingDetails?._id
     };
-    this.router.navigate(['/slotbooking'], {
+    this.router.navigate(['/vision-badminton/slotbooking'], {
       state: { slotBookingData: slotDetails, type: 'update' }
     });
   }
@@ -312,7 +312,7 @@ export class GameSlotDetailsComponent {
           this.domeService.cancelBooking(bookingId).subscribe({
             next: (res: any) => {
               this.domeService.showSuccess('Booking Cancelled Successfully');
-              this.router.navigate(['/dome/dashboard'], {
+              this.router.navigate(['/vision-badminton/dashboard'], {
                 queryParams: { name: this.game_name }
               });
               window.location.reload();

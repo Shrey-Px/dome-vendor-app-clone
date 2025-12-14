@@ -32,10 +32,10 @@ export class HeaderComponent {
   }
 
   goToHomeScreen() {
-    this.router.navigate(['/dome']);
+    this.router.navigate(['/vision-badminton/Home']);
   }
 
   // goToSlotBooking() {
-  //   this.router.navigate(['/slotbooking']);
+  //   this.router.navigate(['/vision-badminton/slotbooking']);
   // }
 }

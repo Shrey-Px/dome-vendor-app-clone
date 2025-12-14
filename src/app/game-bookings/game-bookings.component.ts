@@ -13,7 +13,7 @@ export class GameBookingsComponent {
   bookings: any = [];
   constructor(private router: Router, private dialog: MatDialog, private domeService: DomeServiceService) {
     const navigation: any = this.router.getCurrentNavigation();
-    this.bookings = (navigation.extras.state as any)?.bookings;
+    this.bookings = ((navigation.extras.state as any)?.bookings).filter((booking: any) => booking.bookingStatus !== 'Booked');
   }
 
   getTime(date: any) {
@@ -42,7 +42,7 @@ export class GameBookingsComponent {
             next: (res: any) => {
               // this.bookings = this.bookings.filter((booking: any) => booking.bookingId !== bookingId);
               this.domeService.showSuccess('Booking Cancelled Successfully');
-              this.router.navigate(['/dome']);
+              this.router.navigate(['/vision-badminton/Home']);
 
             },
             error: (err: any) => {

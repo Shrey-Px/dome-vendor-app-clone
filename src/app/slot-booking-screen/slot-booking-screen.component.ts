@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DomeServiceService } from '../shared/service/dome-service.service';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
+import { MatRippleModule } from '@angular/material/core';
 @Component({
   selector: 'app-slot-booking-screen',
   templateUrl: './slot-booking-screen.component.html',
   styleUrls: ['./slot-booking-screen.component.scss'],
-  imports: [CommonModule, ReactiveFormsModule, NgSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectModule, MatRippleModule],
   standalone: true
 })
 export class SlotBookingScreenComponent {
@@ -26,6 +27,8 @@ export class SlotBookingScreenComponent {
   readonly minDuration = 0;
   readonly maxDuration = 180;
   readonly stepDuration = 30;
+  views = ['Grid', 'Court'];
+  gameSelectedBookingView = 'Court';
   durationDisabled: any = true;
   gameName: any = '';
   bookingType: any = '';
@@ -154,12 +157,12 @@ export class SlotBookingScreenComponent {
         "slotDateValue": this.slotBookingForm.get('slotDateValue')?.value
       };
       if (this.bookingType === 'update') {
-        this.router.navigate(['/completebookingdetails'], {
-          state: { slotBookingForm: this.domeService.slotBookingFormData, bookingId: this.slotBookingdata.bookingID, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
+        this.router.navigate(['/vision-badminton/completeYourBooking'], {
+          state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
         });
       }
       else {
-        this.router.navigate(['/completebookingdetails'], {
+        this.router.navigate(['/vision-badminton/completeYourBooking'], {
           state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'multi' }
         });
       }
@@ -167,7 +170,7 @@ export class SlotBookingScreenComponent {
   }
 
   backToHomePage() {
-    this.router.navigate(['/dome/dashboard'], {
+    this.router.navigate(['/vision-badminton/dashboard'], {
       queryParams: { name: this.gameName }
     });
   }
@@ -414,5 +417,18 @@ export class SlotBookingScreenComponent {
       }
       return fields[pos - 1];
     });
+  }
+
+  gameSessionBookingView(view: string) {
+    this.gameSelectedBookingView = view;
+    if (view === 'Grid') {
+      this.router.navigate(['/vision-badminton/dashboard'], {
+        queryParams: { name: this.gameName }
+      });
+    }
+  }
+
+  get activePosition() {
+    return this.views.indexOf(this.gameSelectedBookingView) * (100 / this.views.length);
   }
 }

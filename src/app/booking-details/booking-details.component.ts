@@ -268,11 +268,11 @@ export class BookingDetailsComponent {
       if (result) {
         if (result.type === 'create') {
           if (this.state.bookingType === 'multi') {
-            this.router.navigate(['/slotbooking'], {
+            this.router.navigate(['/vision-badminton/slotbooking'], {
               state: { game_name: this.detailsSummary.sport, type: 'new' }
             });
           } else {
-            this.router.navigate(['/dome/dashboard'], {
+            this.router.navigate(['/vision-badminton/dashboard'], {
               queryParams: { name: this.detailsSummary.sport }
             });
           }
@@ -296,7 +296,7 @@ export class BookingDetailsComponent {
         console.log(res.message)
         this.domeService.showSuccess(res.message);
         this.ngxLoader.stop();
-        this.router.navigate(['/dome/dashboard'], {
+        this.router.navigate(['/vision-badminton/dashboard'], {
           queryParams: { name: this.detailsSummary.sport }
         });
       },

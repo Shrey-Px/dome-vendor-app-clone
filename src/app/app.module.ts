@@ -23,6 +23,9 @@ import { ConfirmationPopoverComponent } from './shared/confirmation-popover/conf
 import { NgxUiLoaderModule, SPINNER } from 'ngx-ui-loader';
 import { NgxUiLoaderHttpModule } from 'ngx-ui-loader';
 import { HomeScreenComponent } from './home-screen/home-screen.component';
+import { LoginComponent } from './login/login.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { LogoutConfirmationDialogComponent } from './logout-confirmation-dialog/logout-confirmation-dialog.component';
 
 @NgModule({
   declarations: [
@@ -31,7 +34,9 @@ import { HomeScreenComponent } from './home-screen/home-screen.component';
     PaymentSuccessComponent,
     GameBookingsComponent,
     GameSlotDetailsComponent,
-    ConfirmationPopoverComponent
+    ConfirmationPopoverComponent,
+    LoginComponent,
+    LogoutConfirmationDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -47,6 +52,7 @@ import { HomeScreenComponent } from './home-screen/home-screen.component';
     HttpClientModule,
     FormsModule,
     ToastrModule.forRoot(),
+    ReactiveFormsModule,
     MatButtonModule,
     MatRippleModule,
     MatTooltipModule,

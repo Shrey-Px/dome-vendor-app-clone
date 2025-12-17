@@ -3,6 +3,7 @@ import { DomeServiceService } from './shared/service/dome-service.service';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
+import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-root',
@@ -13,8 +14,14 @@ export class AppComponent {
   venueList: any = [];
   venue: any = {};
   currentUrl: string = '';
-  constructor(private domeService: DomeServiceService, private router: Router, private ngxLoader: NgxUiLoaderService) { }
+  constructor(private domeService: DomeServiceService, private router: Router, private authService: AuthService,
+    private ngxLoader: NgxUiLoaderService) { }
   ngOnInit() {
+    setInterval(() => {
+      if (!this.authService.isAuthenticated()) {
+        this.router.navigate(['/vision-badminton/login']);
+      }
+    }, 60000);
     this.ngxLoader.start();
     this.router.events
       .pipe(

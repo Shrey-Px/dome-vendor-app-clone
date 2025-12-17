@@ -1,9 +1,10 @@
 <div class="dome-container">
     <ngx-ui-loader></ngx-ui-loader>
-    <app-header [url]="currentUrl"></app-header>
+    <app-header [url]="currentUrl" *ngIf="!currentUrl.includes('vision-badminton/login')"></app-header>
     <main class="main">
         <section class="title-container">
-            <app-title [venueDetails]="venue.venueDetails" *ngIf="currentUrl.includes('dome')"></app-title>
+            <app-title [venueDetails]="venue.venueDetails"
+            *ngIf="currentUrl.includes('vision-badminton/Home') || currentUrl.includes('/dashboard')"></app-title>
         </section>
         <section class="contents-container">
             <router-outlet></router-outlet>

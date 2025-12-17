@@ -1,0 +1,12 @@
+<div class="logout-confirmation-container">
+    <span mat-dialog-title class="title">Logout Confirmation</span>
+    <div mat-dialog-content class="content">
+        <div>
+            <span>Are you sure you want to Logout?</span>
+        </div>
+    </div>
+    <div class="action-buttons" mat-dialog-actions align="end">
+        <button class="back" (click)="onCancel()">No</button>
+        <button class="confirm" (click)="onConfirm()">Yes</button>
+    </div>
+</div>

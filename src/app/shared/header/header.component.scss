@@ -29,8 +29,9 @@
             flex-direction: row;
             gap: 10px;
 
-            .booking,
-            .cancel {
+            .bckToHome,
+            .cancel,
+            .logout {
                 font-family: 'Figtree', sans-serif;
                 display: inline-flex;
                 align-items: center;
@@ -55,7 +56,8 @@
                 border: 1px solid rgba(229, 231, 235, 1);
             }
 
-            .booking:hover {
+            .bckToHome:hover,
+            .logout:hover {
                 background: linear-gradient(45deg, #EF2F50, #c2185b);
                 transform: scale(1.05);
             }

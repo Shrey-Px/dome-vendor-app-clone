@@ -7,6 +7,8 @@ import { GameBookingsComponent } from './game-bookings/game-bookings.component';
 import { GameSlotDetailsComponent } from './game-slot-details/game-slot-details.component';
 import { DomeServiceService } from './shared/service/dome-service.service';
 import { HomeScreenComponent } from './home-screen/home-screen.component';
+import { LoginComponent } from './login/login.component';
+import { authGuard } from './auth.guard';
 const redirectToHome: CanActivateFn = () => {
   const router = inject(Router);
   const domeService = inject(DomeServiceService);
@@ -15,27 +17,29 @@ const redirectToHome: CanActivateFn = () => {
   }
   return router.parseUrl('/');
 }
+
 const routes: Routes = [
-  { path: 'vision-badminton/Home', component: HomeScreenComponent },
+  { path: 'vision-badminton/login', component: LoginComponent },
+  { path: 'vision-badminton/Home', component: HomeScreenComponent, canActivate: [authGuard] },
   {
     path: 'vision-badminton',
     children: [
-      { path: 'dashboard', component: GameSlotDetailsComponent },
+      { path: 'dashboard', component: GameSlotDetailsComponent, canActivate: [authGuard] },
       {
-        path: 'completeYourBooking', component: BookingDetailsComponent,
+        path: 'completeYourBooking', component: BookingDetailsComponent, canActivate: [authGuard]
       },
-      { path: 'slotbooking', component: SlotBookingScreenComponent },
+      { path: 'slotbooking', component: SlotBookingScreenComponent, canActivate: [authGuard] },
       {
-        path: 'paymentSuccess', component: PaymentSuccessComponent,
+        path: 'paymentSuccess', component: PaymentSuccessComponent, canActivate: [authGuard]
       },
       {
         path: 'cancelbookings', component: GameBookingsComponent,
-        canActivate: [redirectToHome]
+        canActivate: [authGuard, redirectToHome]
       }
     ],
   },
-  { path: '', redirectTo: 'vision-badminton/Home', pathMatch: 'full' },
-  { path: '**', redirectTo: 'vision-badminton/Home' }
+  { path: '', redirectTo: 'vision-badminton/login', pathMatch: 'full' },
+  { path: '**', redirectTo: 'vision-badminton/login' }
 ];
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

@@ -13,7 +13,7 @@ export class GameBookingsComponent {
   bookings: any = [];
   constructor(private router: Router, private dialog: MatDialog, private domeService: DomeServiceService) {
     const navigation: any = this.router.getCurrentNavigation();
-    this.bookings = ((navigation.extras.state as any)?.bookings).filter((booking: any) => booking.bookingStatus !== 'Booked');
+    this.bookings = ((navigation.extras.state as any)?.bookings).filter((booking: any) => booking.bookingStatus === 'Booked');
   }
 
   getTime(date: any) {

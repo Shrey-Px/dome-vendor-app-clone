@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { DomeServiceService } from '../shared/service/dome-service.service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ export class LoginComponent implements OnInit {
   submitted = false;
 
   constructor(
+    private domeService: DomeServiceService,
     private fb: FormBuilder,
     private auth: AuthService,
     private router: Router
@@ -35,6 +37,7 @@ export class LoginComponent implements OnInit {
     } else {
       this.submitted = false;
       console.log('Invalid username or password');
+      this.domeService.showError('Invalid username or password');
     }
   }
 }

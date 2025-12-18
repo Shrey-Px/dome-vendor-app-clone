@@ -9,9 +9,6 @@
                     <path d="M12 3L2 11H5V21H10V15H14V21H19V11H22L12 3Z" fill="white" />
                 </svg>
                 Back To Home</button>
-            <button class="cancel" (click)="openCancelBookingDialog()"
-                *ngIf="url.includes('vision-badminton/Home') || url.includes('/dashboard') || url.includes('/slotbooking')">
-                Cancel Booking</button>
             <button class="logout" (click)="logoutConfirmation()" aria-label="Logout" *ngIf="!url.includes('/login')">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#ffffff" viewBox="0 0 24 24">
                     <path d="M16 13v-2H7V8l-5 4 5 4v-3z" />

@@ -107,6 +107,25 @@
         <div><button class="today-btn" (click)="resetToToday()">Today</button></div>
     </div>
     <div class="game-slot-status-wrapper" *ngIf="selectedBookingType === 'Create New'">
+        <div class="cart-wrapper" *ngIf="selectedSlots.length">
+            <div class="cart-header">
+                <div>
+                    <span class="title">Selected Slots</span>
+                    <span class="count">({{selectedSlots.length}})</span>
+                </div>
+                <button class="clear-btn" type="button" (click)="clearCart()">Clear All</button>
+            </div>
+            <div class="cart-items">
+                <div class="cart-item" *ngFor="let slot of selectedSlots">
+                    <div>
+                        <span class="cart-court">{{slot.fieldName}}</span>
+                        <span class="cart-time">{{slot.displayRange}}</span>
+                    </div>
+                    <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>
+                </div>
+            </div>
+            <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>
+        </div>
         <table class="game-status-table">
             <thead>
                 <tr>
@@ -140,25 +159,6 @@
                 </tr>
             </tbody>
         </table>
-    </div>
-    <div class="cart-wrapper" *ngIf="selectedSlots.length">
-        <div class="cart-header">
-            <div>
-                <span class="title">Selected Slots</span>
-                <span class="count">({{selectedSlots.length}})</span>
-            </div>
-            <button class="clear-btn" type="button" (click)="clearCart()">Clear All</button>
-        </div>
-        <div class="cart-items">
-            <div class="cart-item" *ngFor="let slot of selectedSlots">
-                <div>
-                    <span class="cart-court">{{slot.fieldName}}</span>
-                    <span class="cart-time">{{slot.displayRange}}</span>
-                </div>
-                <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>
-            </div>
-        </div>
-        <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>
     </div>
     <div class="legend-status" *ngIf="selectedBookingType === 'Create New'">
         <div class="legend-status-item">

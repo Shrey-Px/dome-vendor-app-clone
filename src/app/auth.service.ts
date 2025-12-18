@@ -10,7 +10,7 @@ interface StaticUser {
 export class AuthService {
 
   private readonly USERS: StaticUser[] = [
-    { username: 'nithin', password: 'Admin@123', role: 'ADMIN1' },
+    { username: 'admin@visionbadminton.com', password: 'Admin@123', role: 'ADMIN1' },
     { username: 'gowtham', password: 'Admin@456', role: 'ADMIN2' },
     { username: 'changdra', password: 'Admin@789', role: 'ADMIN3' }
   ];

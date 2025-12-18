@@ -60,6 +60,7 @@ export class GameSlotDetailsComponent {
           this.filteredBookings = this.bookings;
           this.venueId = details?.venueId;
           this.applyDateFilterForBookings();
+          this.calculateMonthBookings();
           this.getTimeSlots();
           this.getBookingsDetails(this.venueId);
           this.gameDetails = (details?.venueDetails?.availableGames).find((game: any) => game.name === this.game_name);
@@ -121,6 +122,7 @@ export class GameSlotDetailsComponent {
     this.selectedDate = new Date(this.startDate);
     this.selectedDate.setDate(this.startDate.getDate() + value);
     this.bookingsDate = (new Date(this.selectedDate)).toLocaleDateString('en-CA');
+    this.calculateMonthBookings();
     if (this.selectedBookingType === 'Update') {
       this.applyDateFilterForBookings();
     }
@@ -275,6 +277,28 @@ export class GameSlotDetailsComponent {
       minute: '2-digit',
       hour12: true
     });
+  }
+
+  calculateMonthBookings() {
+    if (!this.bookings?.length) {
+      this.monthBookings = 0;
+      return;
+    }
+    const targetMonth = this.selectedDate.getMonth();
+    const targetYear = this.selectedDate.getFullYear();
+    const totalHours = this.bookings.reduce((sum: number, booking: any) => {
+      const bookingDetails = booking?.booking_details;
+      if (!bookingDetails || bookingDetails?.gameName !== this.game_name) {
+        return sum;
+      }
+      const bookingDate = new Date(bookingDetails.startTime);
+      if (bookingDate.getMonth() === targetMonth && bookingDate.getFullYear() === targetYear) {
+        const duration = parseFloat(bookingDetails.totalDuration) || 0;
+        return sum + duration;
+      }
+      return sum;
+    }, 0);
+    this.monthBookings = parseFloat(totalHours.toFixed(1));
   }
 
   bookSlot(courtName: any, timeSlot: any) {

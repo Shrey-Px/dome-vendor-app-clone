@@ -95,7 +95,7 @@ export class GameSlotDetailsComponent {
     this.gameSelectedBookingView = view;
     if (view === 'Court') {
       this.router.navigate(['/vision-badminton/slotbooking'], {
-        state: { game_name: this.game_name, type: 'new' }
+        state: { game_name: this.game_name, type: 'Create New' }
       });
     }
   }
@@ -454,7 +454,7 @@ export class GameSlotDetailsComponent {
         slotBookingForm: this.domeService.slotBookingFormData,
         dateTimeRanges,
         dayType: this.dayType,
-        bookingType
+        bookingType: bookingType
       }
     });
   }

@@ -6,8 +6,8 @@
                     <div class="dot" [ngClass]="{ 'last-step': i === steps.length }">{{ step.stage }}</div>
                     <div class="status" [ngClass]="{ 'last-step-status': i === steps.length }">{{ step.status }}
                     </div>
-                    <div *ngIf="i !== steps.length-1" class="line"
-                        [ngClass]="{ 'last-step': i === steps.length - 1 }"></div>
+                    <div *ngIf="i !== steps.length-1" class="line" [ngClass]="{ 'last-step': i === steps.length - 1 }">
+                    </div>
                 </div>
             </div>
         </div>
@@ -123,8 +123,9 @@
                     </form>
                 </div>
                 <div class="update-booking">
-                    <button type="submit" *ngIf="state.bookingType==='update'" (click)="completeUpdate()">Complete Update
-                        </button>
+                    <button type="submit" *ngIf="state.bookingType==='update'" (click)="completeUpdate()">Complete
+                        Update
+                    </button>
                 </div>
             </div>
         </div>

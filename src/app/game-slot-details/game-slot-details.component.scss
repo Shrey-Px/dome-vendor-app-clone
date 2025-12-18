@@ -119,6 +119,10 @@
                 }
             }
         }
+
+        .booking-type-switcher {
+            align-items: flex-end;
+        }
     }
 
     .vendor-dashboard {
@@ -272,10 +276,6 @@
         background: rgba(249, 250, 251, 1);
         scrollbar-width: thin;
         scrollbar-color: #374151 transparent;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        padding: 16px;
 
         .game-status-table {
             width: max-content;
@@ -435,9 +435,6 @@
     }
 
     .cart-wrapper {
-        position: sticky;
-        top: 0;
-        z-index: 10;
         border: 1px solid rgba(229, 231, 235, 1);
         border-radius: 12px;
         background: #ffffff;
@@ -490,6 +487,7 @@
                 .cart-court {
                     font-size: 14px;
                     font-weight: 600;
+                    margin-bottom: 6px;
                     color: #111827;
                     display: block;
                 }
@@ -523,7 +521,7 @@
             box-shadow: 0 10px 20px rgba(239, 47, 80, 0.15);
 
             &:hover {
-                transform: translateY(-1px);
+                transform: scale(1.05);
             }
         }
     }

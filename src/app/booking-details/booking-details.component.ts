@@ -91,9 +91,9 @@ export class BookingDetailsComponent {
       this.detailsSummary.duration = 'Multiple durations';
       this.detailsSummary.dateTime = 'Multiple time slots';
     } else {
-      this.detailsSummary.court = '';
-      this.detailsSummary.duration = '';
-      this.detailsSummary.dateTime = '';
+      this.detailsSummary.court = (this.slotBookingFormData?.courtValue)?.toString();
+      this.detailsSummary.duration = `${this.slotBookingFormData?.durationValue} Mins`;
+      this.detailsSummary.dateTime = this.dateFormat(this.state?.dateTimeRange);
     }
   }
 
@@ -370,7 +370,7 @@ export class BookingDetailsComponent {
         if (result.type === 'create') {
           if (this.state.bookingType === 'multi') {
             this.router.navigate(['/vision-badminton/slotbooking'], {
-              state: { game_name: this.detailsSummary.sport, type: 'new' }
+              state: { game_name: this.detailsSummary.sport, type: 'Create New' }
             });
           } else {
             this.router.navigate(['/vision-badminton/dashboard'], {

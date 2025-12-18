@@ -9,6 +9,21 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationPopoverComponent } from '../shared/confirmation-popover/confirmation-popover.component';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
 
+interface CartSlotSelection {
+  fieldName: string;
+  startTime: string;
+  durationMinutes: number;
+  displayRange: string;
+}
+
+interface SlotPricingInfo {
+  courtCost: number;
+  peakHoursDuration: number;
+  nonPeakHoursDuration: number;
+  peakPricePerHour: number;
+  nonPeakPricePerHour: number;
+}
+
 @Component({
   selector: 'app-booking-details',
   templateUrl: './booking-details.component.html',
@@ -40,12 +55,9 @@ export class BookingDetailsComponent {
     userId: new FormControl(''),
     discountCode: new FormControl('')
   });
-  startTime: any;
-  endTime: any;
   completeVenueDetails: any;
   dayType: any;
   gameDetails: any;
-  gameHalfHourRanges: any;
   courtCost: any;
   serviceCharge: any;
   tax: any;
@@ -53,21 +65,75 @@ export class BookingDetailsComponent {
   total: any;
   price: any = 1;
   state: any;
-  peakHoursDuration: any;
-  nonPeakHoursDuration: any;
-  nonPeakPricePerHour: any;
-  peakPricePerHour: any;
+  cartSlots: CartSlotSelection[] = [];
+  cartSlotPricing: SlotPricingInfo[] = [];
 
   constructor(private router: Router, private dialog: MatDialog, private domeService: DomeServiceService,
     private ngxLoader: NgxUiLoaderService) {
     const navigation = this.router.getCurrentNavigation();
     this.state = navigation?.extras.state as any;
     this.slotBookingFormData = this.state?.slotBookingForm;
-    this.detailsSummary.court = (this.slotBookingFormData?.courtValue)?.toString();
-    this.detailsSummary.duration = `${this.slotBookingFormData?.durationValue} Mins`;
-    this.detailsSummary.sport = this.slotBookingFormData?.gameName;
-    this.detailsSummary.dateTime = this.dateFormat(this.state?.dateTimeRange);
+    this.initializeCartSelections();
     this.dayType = this.state?.dayType;
+  }
+
+  initializeCartSelections() {
+    this.cartSlots = this.buildCartSlots();
+    this.detailsSummary.sport = this.slotBookingFormData?.gameName;
+    if (this.cartSlots.length === 1) {
+      const slot = this.cartSlots[0];
+      this.detailsSummary.court = slot.fieldName;
+      this.detailsSummary.duration = `${slot.durationMinutes} Mins`;
+      this.detailsSummary.dateTime = slot.displayRange;
+    } else if (this.cartSlots.length > 1) {
+      const slotNames = this.cartSlots.map(slot => slot.fieldName).join(', ');
+      this.detailsSummary.court = slotNames;
+      this.detailsSummary.duration = 'Multiple durations';
+      this.detailsSummary.dateTime = 'Multiple time slots';
+    } else {
+      this.detailsSummary.court = '';
+      this.detailsSummary.duration = '';
+      this.detailsSummary.dateTime = '';
+    }
+  }
+
+  buildCartSlots(): CartSlotSelection[] {
+    const slotsFromPayload = this.slotBookingFormData?.selectedSlots;
+    if (Array.isArray(slotsFromPayload) && slotsFromPayload.length) {
+      const rangeOverrides = Array.isArray(this.state?.dateTimeRanges) ? this.state?.dateTimeRanges : [];
+      return slotsFromPayload.map((slot: any, index: number) => {
+        const startTime = slot.startTime24 || slot.slotTime || this.slotBookingFormData?.slotTime;
+        const duration = slot.durationMinutes || this.slotBookingFormData?.durationValue || 30;
+        return {
+          fieldName: slot.fieldName,
+          startTime,
+          durationMinutes: duration,
+          displayRange: slot.displayRange ||
+            (rangeOverrides[index] ? this.dateFormat(rangeOverrides[index]) : this.buildSlotDisplay(startTime, duration))
+        };
+      });
+    }
+    if (Array.isArray(this.slotBookingFormData?.courtValue) && this.slotBookingFormData?.slotTime) {
+      const defaultDisplay = this.state?.dateTimeRange
+        ? this.dateFormat(this.state?.dateTimeRange)
+        : this.buildSlotDisplay(this.slotBookingFormData?.slotTime, this.slotBookingFormData?.durationValue);
+      return this.slotBookingFormData?.courtValue.map((fieldName: string) => ({
+        fieldName,
+        startTime: this.slotBookingFormData?.slotTime,
+        durationMinutes: this.slotBookingFormData?.durationValue,
+        displayRange: defaultDisplay
+      }));
+    }
+    return [];
+  }
+
+  buildSlotDisplay(startTime: string, duration: number): string {
+    if (!startTime || !duration) {
+      return '';
+    }
+    const slotDate = this.slotBookingFormData?.slotDateValue;
+    const range = this.generatingDateTimeRange(slotDate, startTime, duration);
+    return this.dateFormat(range);
   }
 
   ngOnInit() {
@@ -77,45 +143,55 @@ export class BookingDetailsComponent {
     });
     this.domeService.gameDetails$.subscribe((details: any) => {
       this.gameDetails = details;
+      this.recalculateCartTotals();
     });
-    this.courtCost = this.getCourtCost() * this.slotBookingFormData?.courtValue.length;
+    this.ngxLoader.stop();
+  }
+
+  recalculateCartTotals() {
+    if (!this.gameDetails || !this.cartSlots.length) {
+      return;
+    }
+    this.cartSlotPricing = this.cartSlots.map(slot => this.calculateSlotPricing(slot.startTime, slot.durationMinutes));
+    this.courtCost = this.cartSlotPricing.reduce((sum, pricing) => sum + pricing.courtCost, 0);
     this.serviceCharge = this.courtCost / 100;
     this.subTotal = this.courtCost + this.serviceCharge;
     this.tax = this.subTotal * 13 / 100;
     this.total = this.subTotal + this.tax;
-    this.ngxLoader.stop();
   }
 
-  getCourtCost() {
-    let peakSlotStartTime: any, PeakSlotEndTime: any, TotalPeakHalfHours: any, generatePeakHalfHourRanges: any, peakHalfHours: any, courtCost: any;
-    this.gameHalfHourRanges = this.generateGameHalfHourlyRanges(this.slotBookingFormData?.slotTime, this.slotBookingFormData?.durationValue);
+  calculateSlotPricing(slotTime: string, duration: number): SlotPricingInfo {
+    let peakSlotStartTime: any, totalPeakHalfHours: any, generatePeakHalfHourRanges: any, peakHalfHours: any, courtCost: any;
+    const slotRanges = this.generateGameHalfHourlyRanges(slotTime, duration);
     if (this.dayType === 'weekday') {
       peakSlotStartTime = (this.gameDetails.timing.weekdayPeakHoursStartTime).slice(-8);
-      // PeakSlotEndTime = (this.gameDetails.timing.weekdayPeakHoursEndTime).slice(-8);
-      TotalPeakHalfHours = this.calculateHours(this.gameDetails.timing.weekdayPeakHoursStartTime, this.gameDetails.timing.weekdayPeakHoursEndTime);
-      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, TotalPeakHalfHours * 30);
-      peakHalfHours = this.timeSlotMatches(this.gameHalfHourRanges, generatePeakHalfHourRanges);
-      this.peakHoursDuration = (peakHalfHours / 2.0).toFixed(1);
-      this.nonPeakHoursDuration = ((this.gameHalfHourRanges.length - peakHalfHours) / 2.0).toFixed(1);
-      this.nonPeakPricePerHour = (this.gameDetails.weekdayPeakHoursHourlyRate).toFixed(2);
-      this.peakPricePerHour = (this.gameDetails.weekdayHourlyRate).toFixed(2);
+      totalPeakHalfHours = this.calculateHours(this.gameDetails.timing.weekdayPeakHoursStartTime, this.gameDetails.timing.weekdayPeakHoursEndTime);
+      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
       courtCost = ((peakHalfHours * this.gameDetails.weekdayPeakHoursHourlyRate +
-        (this.gameHalfHourRanges.length - peakHalfHours) * this.gameDetails.weekdayHourlyRate) / 2) * this.price;
-    }
-    else {
+        (slotRanges.length - peakHalfHours) * this.gameDetails.weekdayHourlyRate) / 2) * this.price;
+      return {
+        courtCost,
+        peakHoursDuration: peakHalfHours / 2.0,
+        nonPeakHoursDuration: (slotRanges.length - peakHalfHours) / 2.0,
+        nonPeakPricePerHour: parseFloat((this.gameDetails.weekdayPeakHoursHourlyRate).toFixed(2)),
+        peakPricePerHour: parseFloat((this.gameDetails.weekdayHourlyRate).toFixed(2))
+      };
+    } else {
       peakSlotStartTime = (this.gameDetails.timing.weekendPeakHoursStartTime).slice(-8);
-      // PeakSlotEndTime = (this.gameDetails.timing.weekendPeakHoursEndTime).slice(-8);
-      TotalPeakHalfHours = this.calculateHours(this.gameDetails.timing.weekendPeakHoursStartTime, this.gameDetails.timing.weekendPeakHoursEndTime);
-      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, TotalPeakHalfHours * 30);
-      peakHalfHours = this.timeSlotMatches(this.gameHalfHourRanges, generatePeakHalfHourRanges);
-      this.peakHoursDuration = (peakHalfHours / 2.0).toFixed(1);
-      this.nonPeakHoursDuration = ((this.gameHalfHourRanges.length - peakHalfHours) / 2.0).toFixed(1);
-      this.nonPeakPricePerHour = (this.gameDetails.weekendPeakHoursHourlyRate).toFixed(2);
-      this.peakPricePerHour = (this.gameDetails.weekendHourlyRate).toFixed(2);
+      totalPeakHalfHours = this.calculateHours(this.gameDetails.timing.weekendPeakHoursStartTime, this.gameDetails.timing.weekendPeakHoursEndTime);
+      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
       courtCost = (((peakHalfHours * this.gameDetails.weekendPeakHoursHourlyRate) +
-        ((this.gameHalfHourRanges.length - peakHalfHours) * this.gameDetails.weekendHourlyRate)) / 2) * this.price;
+        ((slotRanges.length - peakHalfHours) * this.gameDetails.weekendHourlyRate)) / 2) * this.price;
+      return {
+        courtCost,
+        peakHoursDuration: peakHalfHours / 2.0,
+        nonPeakHoursDuration: (slotRanges.length - peakHalfHours) / 2.0,
+        nonPeakPricePerHour: parseFloat((this.gameDetails.weekendPeakHoursHourlyRate).toFixed(2)),
+        peakPricePerHour: parseFloat((this.gameDetails.weekendHourlyRate).toFixed(2))
+      };
     }
-    return courtCost;
   }
 
   calculateHours(startDateTime: any, endDateTime: any): any {
@@ -136,9 +212,25 @@ export class BookingDetailsComponent {
       end.setMinutes(start.getMinutes() + 30);
       const format = (date: Date) => date.toTimeString().split(' ')[0];
       ranges.push(`${format(start)}-${format(end)}`);
-      this.endTime = format(end);
     }
     return ranges;
+  }
+
+  generatingDateTimeRange(date: any, startTime: any, duration: any): string {
+    if (!date || !startTime || !duration) {
+      return '';
+    }
+    const [hours, minutes, seconds] = startTime.split(':').map(Number);
+    const start = new Date(date + 'T00:00:00');
+    start.setHours(hours, minutes, seconds || 0, 0);
+    const end = new Date(start.getTime() + duration * 60 * 1000);
+    const toIsoTime = (d: Date) =>
+      `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}` +
+      `-${d.getDate().toString().padStart(2, '0')}T` +
+      `${d.getHours().toString().padStart(2, '0')}:` +
+      `${d.getMinutes().toString().padStart(2, '0')}:` +
+      `${d.getSeconds().toString().padStart(2, '0')}`;
+    return `${toIsoTime(start)}-${toIsoTime(end)}`;
   }
 
   gameEndTime(time: string, duration: number): string {
@@ -168,28 +260,37 @@ export class BookingDetailsComponent {
     this.ngxLoader.start();
     let bookingIds: any = [];
     if (this.userDetailsForm.valid) {
-      const createBookingPayloads = Array.from({ length: this.slotBookingFormData?.courtValue.length }, (_, i) => (
-        {
+      if (!this.cartSlotPricing.length) {
+        this.recalculateCartTotals();
+      }
+      const createBookingPayloads = this.cartSlots.map((slot, index) => {
+        const pricing = this.cartSlotPricing[index] || this.calculateSlotPricing(slot.startTime, slot.durationMinutes);
+        const slotCost = pricing.courtCost;
+        const slotConvenienceFee = slotCost / 100;
+        const slotSubtotal = slotCost + slotConvenienceFee;
+        const slotTax = slotSubtotal * 13 / 100;
+        const slotTotal = slotSubtotal + slotTax;
+        return {
           "_id": this.generateBookingId(),
           "venue": this.completeVenueDetails?.venueId,
           "owner_id": "68cad6b20a06da55dfb88af5",
           "bookingStatus": "Booked",
-          "fieldName": this.slotBookingFormData?.courtValue[i],
+          "fieldName": slot.fieldName,
           "gameName": this.gameDetails.name,
-          "price": parseFloat((this.courtCost / this.slotBookingFormData?.courtValue.length).toFixed(2)),
+          "price": parseFloat(slotCost.toFixed(2)),
           "pricePerHour": 1.0,
-          "totalPrice": parseFloat((this.total / this.slotBookingFormData?.courtValue.length).toFixed(2)),
+          "totalPrice": parseFloat(slotTotal.toFixed(2)),
           "convenienceFeePercentage": 1.0,
           "taxPercentage": 13.0,
-          "convenienceFee": parseFloat((this.serviceCharge / this.slotBookingFormData?.courtValue.length).toFixed(2)),
-          "tax": parseFloat((this.tax / this.slotBookingFormData?.courtValue.length).toFixed(2)),
-          "priceAfterAddingConvenienceFee": parseFloat((this.subTotal / this.slotBookingFormData?.courtValue.length).toFixed(2)),
+          "convenienceFee": parseFloat(slotConvenienceFee.toFixed(2)),
+          "tax": parseFloat(slotTax.toFixed(2)),
+          "priceAfterAddingConvenienceFee": parseFloat(slotSubtotal.toFixed(2)),
           "discountPercentage": 0.0,
           "discount": 0.0,
-          "priceAfterDeductingDiscount": parseFloat((this.total / this.slotBookingFormData?.courtValue.length).toFixed(2)),
-          "duration": parseFloat(((this.slotBookingFormData?.durationValue) / 60.0).toFixed(1)),
-          "startTime": `${this.slotBookingFormData?.slotDateValue}T${this.slotBookingFormData?.slotTime}`,
-          "endTime": `${this.slotBookingFormData?.slotDateValue}T${this.gameEndTime(this.slotBookingFormData?.slotTime, this.slotBookingFormData?.durationValue)}`,
+          "priceAfterDeductingDiscount": parseFloat(slotTotal.toFixed(2)),
+          "duration": parseFloat((slot.durationMinutes / 60.0).toFixed(1)),
+          "startTime": `${this.slotBookingFormData?.slotDateValue}T${slot.startTime}`,
+          "endTime": `${this.slotBookingFormData?.slotDateValue}T${this.gameEndTime(slot.startTime, slot.durationMinutes)}`,
           "bookingDate": this.formatLocalDateTime(new Date()),
           "currency": "cad",
           "paymentIntentStatus": "",
@@ -208,14 +309,14 @@ export class BookingDetailsComponent {
           "source": "web",
           "notes": null,
           "isFirstBookingCouponApplied": false,
-          "nonPeakHoursDuration": parseFloat(this.nonPeakHoursDuration),
-          "peakHoursDuration": parseFloat(this.peakHoursDuration),
-          "totalDuration": parseFloat(((this.slotBookingFormData?.durationValue) / 60.0).toFixed(1)),
-          "nonPeakPricePerHour": parseFloat(this.nonPeakPricePerHour),
-          "peakPricePerHour": parseFloat(this.peakPricePerHour),
+          "nonPeakHoursDuration": parseFloat(pricing.nonPeakHoursDuration.toFixed(1)),
+          "peakHoursDuration": parseFloat(pricing.peakHoursDuration.toFixed(1)),
+          "totalDuration": parseFloat((slot.durationMinutes / 60.0).toFixed(1)),
+          "nonPeakPricePerHour": parseFloat(pricing.nonPeakPricePerHour.toFixed(2)),
+          "peakPricePerHour": parseFloat(pricing.peakPricePerHour.toFixed(2)),
           "environment": "production"
-        }
-      ));
+        };
+      });
 
       from(createBookingPayloads).pipe(
         concatMap((createBookingData: any) => this.domeService.createBooking(createBookingData)),

@@ -47,7 +47,6 @@ export class GameSlotDetailsComponent {
   allcourts: any = [];
   gameDetails: any = [];
   selectedSlots: SelectedSlot[] = [];
-  cartSlotReference: { start: string; end: string } | null = null;
 
   constructor(private domeService: DomeServiceService, private ngxLoader: NgxUiLoaderService, private dialog: MatDialog, private route: ActivatedRoute, private router: Router) {
     this.ngxLoader.start();
@@ -374,17 +373,8 @@ export class GameSlotDetailsComponent {
     );
     if (existingIndex > -1) {
       this.selectedSlots.splice(existingIndex, 1);
-      if (this.selectedSlots.length === 0) {
-        this.cartSlotReference = null;
-      }
       return;
     }
-    if (this.cartSlotReference &&
-      (this.cartSlotReference.start !== slotData.startTime24 || this.cartSlotReference.end !== slotData.endTime24)) {
-      this.domeService.showWarning('Please select slots within the same time range to proceed together.');
-      return;
-    }
-    this.cartSlotReference = { start: slotData.startTime24, end: slotData.endTime24 };
     this.selectedSlots.push({
       fieldName: court.fieldName,
       slotLabel: slotData.slot,
@@ -408,37 +398,40 @@ export class GameSlotDetailsComponent {
 
   clearCart() {
     this.selectedSlots = [];
-    this.cartSlotReference = null;
   }
 
   removeSlot(fieldName: string) {
     this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== fieldName);
-    if (this.selectedSlots.length === 0) {
-      this.cartSlotReference = null;
-    }
   }
 
   bookSelectedSlots() {
     if (!this.selectedSlots.length) {
       return;
     }
-    const firstSlot = this.selectedSlots[0];
-    const courtNames = this.selectedSlots.map(slot => slot.fieldName);
-    const bookingType = courtNames.length > 1 ? 'multi' : 'single';
+    const selectedSlotsPayload = this.selectedSlots.map(slot => ({
+      fieldName: slot.fieldName,
+      slotLabel: slot.slotLabel,
+      startTime24: slot.startTime24,
+      endTime24: slot.endTime24,
+      durationMinutes: slot.durationMinutes,
+      displayRange: slot.displayRange
+    }));
+    const bookingType = selectedSlotsPayload.length > 1 ? 'multi' : 'single';
+    const dateTimeRanges = selectedSlotsPayload.map(slot =>
+      this.generatingDateTimeRange(this.bookingsDate, slot.startTime24, slot.durationMinutes)
+    );
     this.domeService.slotBookingFormData = {
       "gameName": this.game_name,
-      "slotTime": firstSlot.startTime24,
-      "courtValue": courtNames,
-      "durationValue": firstSlot.durationMinutes,
-      "slotDateValue": this.bookingsDate
+      "slotDateValue": this.bookingsDate,
+      "selectedSlots": selectedSlotsPayload
     };
-    const dateTimeRange = this.generatingDateTimeRange(
-      this.bookingsDate,
-      firstSlot.startTime24,
-      firstSlot.durationMinutes
-    );
     this.router.navigate(['/vision-badminton/completeYourBooking'], {
-      state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange, dayType: this.dayType, bookingType }
+      state: {
+        slotBookingForm: this.domeService.slotBookingFormData,
+        dateTimeRanges,
+        dayType: this.dayType,
+        bookingType
+      }
     });
   }
 }

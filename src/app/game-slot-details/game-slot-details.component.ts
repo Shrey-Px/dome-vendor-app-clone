@@ -37,9 +37,9 @@ export class GameSlotDetailsComponent {
   dayType: any;
   timeSlots: any = [];
   nonConvertionalTimeslots: any = [];
-  views = ['Grid', 'Court'];
+  views = ['Calendar', 'Court'];
   bookingTypes = ['Create New', 'Update']
-  gameSelectedBookingView = 'Grid';
+  gameSelectedBookingView = 'Calendar';
   selectedBookingType = 'Create New';
   bookings: any[] = [];
   filteredBookings: any[] = [];

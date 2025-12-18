@@ -29,14 +29,14 @@
                 <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let view of views"
                     [class.active]="view === gameSelectedBookingView" (click)="gameSessionBookingView(view)">
                     <ng-container [ngSwitch]="view">
-                        <ng-container *ngSwitchCase="'Grid'">
-                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon grid-icon">
-                                <rect x="3" y="3" width="7" height="7" rx="2" />
-                                <rect x="14" y="3" width="7" height="7" rx="2" />
-                                <rect x="3" y="14" width="7" height="7" rx="2" />
-                                <rect x="14" y="14" width="7" height="7" rx="2" />
+                        <ng-container *ngSwitchCase="'Calendar'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon calendar-icon">
+                                <rect x="3" y="4" width="18" height="17" rx="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
                             </svg>
-                            Grid
+                            Calendar
                         </ng-container>
                         <ng-container *ngSwitchCase="'Court'">
                             <svg width="18" height="18" viewBox="0 0 24 24" class="icon court-layout-icon">

@@ -27,7 +27,7 @@ export class SlotBookingScreenComponent {
   readonly minDuration = 0;
   readonly maxDuration = 180;
   readonly stepDuration = 30;
-  views = ['Grid', 'Court'];
+  views = ['Calendar', 'Court'];
   gameSelectedBookingView = 'Court';
   durationDisabled: any = true;
   gameName: any = '';
@@ -421,7 +421,7 @@ export class SlotBookingScreenComponent {
 
   gameSessionBookingView(view: string) {
     this.gameSelectedBookingView = view;
-    if (view === 'Grid') {
+    if (view === 'Calendar') {
       this.router.navigate(['/vision-badminton/dashboard'], {
         queryParams: { name: this.gameName }
       });

@@ -606,6 +606,25 @@
                         overflow-wrap: anywhere;
                         min-height: 32px;
                     }
+
+                    .booking-status-text {
+                        font-size: 14px;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                    }
+
+                    .booking-status-text.completed {
+                        color: #ffac07;
+                    }
+
+                    .booking-status-text.booked {
+                        color: #27AE60;
+                    }
+
+                    .booking-status-text.cancelled {
+                        color: #ef4444;
+                    }
                 }
 
                 .content {
@@ -628,43 +647,34 @@
                     align-items: center;
                     gap: 20px;
 
-                    .status {
-                        padding: 4px 6px;
-                        border-radius: 8px;
-                        font-size: 14px;
-                        color: #ffffff;
-                    }
-
-                    .status.completed {
-                        background-color: #ffac07;
-                    }
-
-                    .status.booked {
-                        background-color: #27AE60;
-                    }
-
-                    .status.cancelled {
-                        background-color: #ef4444;
-                    }
-
                     .action-icons {
                         display: flex;
                         flex-direction: row;
-                        justify-content: space-between;
                         align-items: center;
                         gap: 10px;
 
-                        .cancel-icon {
-                            svg {
-                                margin-top: 2px;
-                            }
-                        }
+                        .action-btn {
+                            border: none;
+                            border-radius: 999px;
+                            padding: 8px 16px;
+                            font-size: 13px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            color: #fff;
+                            transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-                        svg {
+                            &.cancel {
+                                background: linear-gradient(135deg, #ef4444, #c2185b);
+                                box-shadow: 0 8px 18px rgba(239, 68, 68, 0.25);
+                            }
+
+                            &.update {
+                                background: linear-gradient(135deg, #10b981, #059669);
+                                box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+                            }
+
                             &:hover {
-                                transform: scale(1.05);
-                                stroke: #c2185b;
-                                cursor: pointer;
+                                transform: translateY(-1px);
                             }
                         }
                     }

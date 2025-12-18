@@ -123,15 +123,42 @@
                         {{ slotData?.slot }}
                     </td>
                     <td *ngFor="let court of slotData?.courts;" class="slot">
-                        <span class="status"
-                            [ngClass]="isFutureTime(slotData?.slot)?(court?.status):(court?.status)+' disabled'"
-                            (click)="isFutureTime(slotData?.slot) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)">
-                            {{ court?.status | titlecase }}
-                        </span>
+                        <div class="slot-content">
+                            <span class="status"
+                                [ngClass]="isFutureTime(slotData?.startTime24)?(court?.status):(court?.status)+' disabled'"
+                                (click)="isFutureTime(slotData?.startTime24) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)">
+                                {{ court?.status | titlecase }}
+                            </span>
+                            <button class="cart-btn" type="button"
+                                [disabled]="!canSelectSlot(slotData,court)"
+                                [class.selected]="isSlotSelected(slotData,court)"
+                                (click)="toggleSlotSelection(slotData,court)">
+                                {{ isSlotSelected(slotData,court) ? 'Remove' : 'Add' }}
+                            </button>
+                        </div>
                     </td>
                 </tr>
             </tbody>
         </table>
+    </div>
+    <div class="cart-wrapper" *ngIf="selectedSlots.length">
+        <div class="cart-header">
+            <div>
+                <span class="title">Selected Slots</span>
+                <span class="count">({{selectedSlots.length}})</span>
+            </div>
+            <button class="clear-btn" type="button" (click)="clearCart()">Clear All</button>
+        </div>
+        <div class="cart-items">
+            <div class="cart-item" *ngFor="let slot of selectedSlots">
+                <div>
+                    <span class="cart-court">{{slot.fieldName}}</span>
+                    <span class="cart-time">{{slot.displayRange}}</span>
+                </div>
+                <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>
+            </div>
+        </div>
+        <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>
     </div>
     <div class="legend-status" *ngIf="selectedBookingType === 'Create New'">
         <div class="legend-status-item">

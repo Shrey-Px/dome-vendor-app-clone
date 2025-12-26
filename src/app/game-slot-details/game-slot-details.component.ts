@@ -465,7 +465,7 @@ export class GameSlotDetailsComponent {
       durationMinutes: slot.durationMinutes,
       displayRange: slot.displayRange
     }));
-    const bookingType = selectedSlotsPayload.length > 1 ? 'multi' : 'single';
+    const bookingType = selectedSlotsPayload.length > 1 ? 'multiCalendar' : 'single';
     const dateTimeRanges = selectedSlotsPayload.map(slot =>
       this.generatingDateTimeRange(this.bookingsDate, slot.startTime24, slot.durationMinutes)
     );

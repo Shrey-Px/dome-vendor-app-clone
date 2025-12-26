@@ -25,6 +25,7 @@ import { NgxUiLoaderHttpModule } from 'ngx-ui-loader';
 import { HomeScreenComponent } from './home-screen/home-screen.component';
 import { LoginComponent } from './login/login.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { CalendarModule } from 'primeng/calendar';
 import { LogoutConfirmationDialogComponent } from './logout-confirmation-dialog/logout-confirmation-dialog.component';
 
 @NgModule({
@@ -56,6 +57,7 @@ import { LogoutConfirmationDialogComponent } from './logout-confirmation-dialog/
     MatButtonModule,
     MatRippleModule,
     MatTooltipModule,
+    CalendarModule,    
     NgxUiLoaderModule.forRoot({
       fgsType: SPINNER.fadingCircle,
       fgsColor: '#EF2F50',

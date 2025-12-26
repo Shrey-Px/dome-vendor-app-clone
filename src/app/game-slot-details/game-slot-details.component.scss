@@ -246,7 +246,8 @@
             }
         }
 
-        .today-btn {
+        .today-btn,
+        .pick-btn {
             margin-top: 20px;
             padding: 8px;
             background-color: #3B82F6;
@@ -261,7 +262,12 @@
             user-select: none;
         }
 
-        .today-btn:hover {
+        .pick-btn {
+            margin-left: 10px;
+        }
+
+        .today-btn:hover,
+        .pick-btn:hover {
             background-color: #2563EB;
             transform: scale(1.05);
         }
@@ -607,6 +613,18 @@
                         overflow-wrap: anywhere;
                         min-height: 32px;
                     }
+                }
+
+                .content {
+                    margin: 8px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+
+                    p {
+                        color: #2F4858;
+                        margin: 0;
+                    }
 
                     .booking-status-text {
                         font-size: 14px;
@@ -625,18 +643,6 @@
 
                     .booking-status-text.cancelled {
                         color: #ef4444;
-                    }
-                }
-
-                .content {
-                    margin: 8px 0;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-
-                    p {
-                        color: #2F4858;
-                        margin: 0;
                     }
                 }
 

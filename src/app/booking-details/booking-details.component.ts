@@ -47,10 +47,10 @@ export class BookingDetailsComponent {
     fullName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
     phoneNumber: new FormControl('', [
-      // Validators.required,
-      // Validators.pattern(
-      //   /^(\+1\s?)?(\()?(\d{3})(\))?[-.\s]?(\d{3})[-.\s]?(\d{4})$/
-      // )
+      Validators.required,
+      Validators.pattern(
+        /^(\+1\s?)?(\()?(\d{3})(\))?[-.\s]?(\d{3})[-.\s]?(\d{4})$/
+      )
     ]),
     userId: new FormControl(''),
     discountCode: new FormControl('')
@@ -325,7 +325,7 @@ export class BookingDetailsComponent {
         next: (responses: any) => {
           bookingIds = responses.map((booking: any) => booking.bookingId);
           console.log('Booking Created Successfully');
-          this.router.navigate(['/paymentSuccess']);
+          this.router.navigate(['/vision-badminton/paymentSuccess']);
         },
         error: (err) => {
           console.error('Error:', err)
@@ -347,7 +347,7 @@ export class BookingDetailsComponent {
   isSubmitDisabled(): any {
     return ((this.userDetailsForm.get('fullName')?.touched && this.userDetailsForm.get('fullName')?.invalid) || !(this.userDetailsForm.controls['fullName'].value !== '')) ||
       ((this.userDetailsForm.get('email')?.errors?.['required']) || (this.userDetailsForm.get('email')?.errors?.['email']))
-      // || (this.userDetailsForm.get('phoneNumber')?.errors?.['required'] || this.userDetailsForm.get('phoneNumber')?.errors?.['pattern'])
+      || (this.userDetailsForm.get('phoneNumber')?.errors?.['required'] || this.userDetailsForm.get('phoneNumber')?.errors?.['pattern'])
       ;
   }
 

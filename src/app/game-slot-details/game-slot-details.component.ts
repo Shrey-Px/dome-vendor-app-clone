@@ -22,6 +22,7 @@ interface SelectedSlot {
 export class GameSlotDetailsComponent {
   startDate = new Date();
   endDate = new Date('9999-12-31');
+  minDate = new Date();
   dateSliderValue = 0;
   maxDays = 0;
   selectedDate = new Date();
@@ -121,6 +122,30 @@ export class GameSlotDetailsComponent {
     this.ngxLoader.start();
     this.selectedDate = new Date(this.startDate);
     this.selectedDate.setDate(this.startDate.getDate() + value);
+    this.bookingsDate = (new Date(this.selectedDate)).toLocaleDateString('en-CA');
+    this.calculateMonthBookings();
+    if (this.selectedBookingType === 'Update') {
+      this.applyDateFilterForBookings();
+    }
+    else {
+      this.getTimeSlots();
+      this.getBookingsDetails(this.venueId);
+    }
+    this.ngxLoader.stop();
+  }
+
+  onDateChange(date: any) {
+    this.ngxLoader.start();
+    this.minDateMatches = false;
+    this.maxDateMatches = false;
+    this.dateSliderValue = this.diffDays(new Date(), date) + 1;
+    if (this.dateSliderValue === 0) {
+      this.minDateMatches = true;
+    }
+    if (this.dateSliderValue === this.maxDays) {
+      this.maxDateMatches = true;
+    }
+    this.selectedDate = new Date(date);
     this.bookingsDate = (new Date(this.selectedDate)).toLocaleDateString('en-CA');
     this.calculateMonthBookings();
     if (this.selectedBookingType === 'Update') {

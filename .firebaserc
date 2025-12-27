@@ -1,7 +1,7 @@
 {
   "projects": {
     "default": "dome-vendor-app",
-    "prod": "dome-vendor-app"
+    "prod": "dome-919b6"
   },
   "targets": {},
   "etags": {}

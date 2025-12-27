@@ -51,7 +51,7 @@ export class SlotBookingScreenComponent {
         this.completeVenueDetails = details;
         if (this.data) {
           this.bookingType = this.data['type'];
-          if (this.bookingType === 'new') {
+          if (this.bookingType === 'Create New') {
             this.gameName = this.data['game_name'];
             this.slotBookingForm.get('gameName')?.setValue(this.gameName);
             this.onGameChange();
@@ -158,7 +158,7 @@ export class SlotBookingScreenComponent {
       };
       if (this.bookingType === 'update') {
         this.router.navigate(['/vision-badminton/completeYourBooking'], {
-          state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
+          state: { slotBookingForm: this.domeService.slotBookingFormData, bookingId:this.slotBookingdata.bookingID, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
         });
       }
       else {

@@ -12,7 +12,7 @@ export class AuthService {
   private readonly USERS: StaticUser[] = [
     { username: 'admin@visionbadminton.com', password: 'Admin@123', role: 'ADMIN1' },
     { username: 'gowtham', password: 'Admin@456', role: 'ADMIN2' },
-    { username: 'changdra', password: 'Admin@789', role: 'ADMIN3' }
+    { username: 'chandra', password: 'Admin@789', role: 'ADMIN3' }
   ];
 
   private readonly SESSION_TIME = 30 * 60 * 1000;

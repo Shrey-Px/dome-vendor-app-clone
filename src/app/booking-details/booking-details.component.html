@@ -6,8 +6,8 @@
                     <div class="dot" [ngClass]="{ 'last-step': i === steps.length }">{{ step.stage }}</div>
                     <div class="status" [ngClass]="{ 'last-step-status': i === steps.length }">{{ step.status }}
                     </div>
-                    <div *ngIf="i !== steps.length-1" class="line"
-                        [ngClass]="{ 'last-step': i === steps.length - 1 }"></div>
+                    <div *ngIf="i !== steps.length-1" class="line" [ngClass]="{ 'last-step': i === steps.length - 1 }">
+                    </div>
                 </div>
             </div>
         </div>
@@ -104,18 +104,17 @@
                                         stroke-linejoin="round" fill="none" />
                                 </svg>
                                 <span>Phone Number</span>
-                                <!-- <span class="asterisk">*</span> -->
+                                <span class="asterisk">*</span>
                             </label>
                             <input id="phone-number" type="tel" formControlName="phoneNumber" autocomplete="off"
                                 placeholder="Enter your phone number" />
-                            <!-- <div class="error"
-                                *ngIf="userDetailsForm.get('phoneNumber')?.touched && userDetailsForm.get('phoneNumber')?.invalid">
-                                <div *ngIf="userDetailsForm.get('phoneNumber')?.errors?.['required']">Phone number is
-                                    required</div>
+                            <div class="error" *ngIf="userDetailsForm.get('phoneNumber')?.touched">
+                                <div *ngIf="userDetailsForm.get('phoneNumber')?.errors?.['required']">
+                                    Phone number is required</div>
                                 <div *ngIf="userDetailsForm.get('phoneNumber')?.errors?.['pattern']">
                                     Enter a valid US phone number (e.g., 123-456-7890)
                                 </div>
-                            </div> -->
+                            </div>
                         </div>
                         <button class="complete-booking" type="submit" [disabled]="isSubmitDisabled()"
                             *ngIf="state.bookingType!=='update'">Complete Booking By Receiving The
@@ -123,8 +122,9 @@
                     </form>
                 </div>
                 <div class="update-booking">
-                    <button type="submit" *ngIf="state.bookingType==='update'" (click)="completeUpdate()">Complete Update
-                        </button>
+                    <button type="submit" *ngIf="state.bookingType==='update'" (click)="completeUpdate()">Complete
+                        Update
+                    </button>
                 </div>
             </div>
         </div>

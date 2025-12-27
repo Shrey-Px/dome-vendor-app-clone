@@ -119,6 +119,10 @@
                 }
             }
         }
+
+        .booking-type-switcher {
+            align-items: flex-end;
+        }
     }
 
     .vendor-dashboard {
@@ -242,7 +246,8 @@
             }
         }
 
-        .today-btn {
+        .today-btn,
+        .pick-btn {
             margin-top: 20px;
             padding: 8px;
             background-color: #3B82F6;
@@ -257,7 +262,12 @@
             user-select: none;
         }
 
-        .today-btn:hover {
+        .pick-btn {
+            margin-left: 10px;
+        }
+
+        .today-btn:hover,
+        .pick-btn:hover {
             background-color: #2563EB;
             transform: scale(1.05);
         }
@@ -272,10 +282,6 @@
         background: rgba(249, 250, 251, 1);
         scrollbar-width: thin;
         scrollbar-color: #374151 transparent;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        padding: 16px;
 
         .game-status-table {
             width: max-content;
@@ -325,6 +331,7 @@
                 color: #374151;
                 text-align: center;
                 font-weight: 700;
+                z-index: 999999;
             }
 
             .sticky-top-header {
@@ -435,9 +442,6 @@
     }
 
     .cart-wrapper {
-        position: sticky;
-        top: 0;
-        z-index: 10;
         border: 1px solid rgba(229, 231, 235, 1);
         border-radius: 12px;
         background: #ffffff;
@@ -490,6 +494,7 @@
                 .cart-court {
                     font-size: 14px;
                     font-weight: 600;
+                    margin-bottom: 6px;
                     color: #111827;
                     display: block;
                 }
@@ -523,7 +528,7 @@
             box-shadow: 0 10px 20px rgba(239, 47, 80, 0.15);
 
             &:hover {
-                transform: translateY(-1px);
+                transform: scale(1.05);
             }
         }
     }
@@ -608,6 +613,18 @@
                         overflow-wrap: anywhere;
                         min-height: 32px;
                     }
+                }
+
+                .content {
+                    margin: 8px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+
+                    p {
+                        color: #2F4858;
+                        margin: 0;
+                    }
 
                     .booking-status-text {
                         font-size: 14px;
@@ -626,18 +643,6 @@
 
                     .booking-status-text.cancelled {
                         color: #ef4444;
-                    }
-                }
-
-                .content {
-                    margin: 8px 0;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-
-                    p {
-                        color: #2F4858;
-                        margin: 0;
                     }
                 }
 

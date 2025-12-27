@@ -78,10 +78,10 @@ export class DomeServiceService {
 
   cancelBooking(BookingID: any): Observable<any> {
     const bookingIdsJson = {
-      'bookingIds': [BookingID],
+      'bookingId': BookingID,
       'environment': 'production'
     };
-    return this.http.post(`${this.apiUrl}/dome/stripe/cancelBooking`, bookingIdsJson);
+    return this.http.post(`${this.apiUrl}/dome/stripe/cancelBookingStatus`, bookingIdsJson);
   }
 
   getBookingDetails(venueId: any, filterDate: any, sportName: any): Observable<any> {

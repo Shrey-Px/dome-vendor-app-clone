@@ -9,14 +9,14 @@
         </div>
         <div class="dashboard-card">
             <div class="dashboard-card-header">
-                <span>This Month</span>
+                <span>This Month's Bookings</span>
                 <span class="material-icons icon users">group</span>
             </div>
             <div class="dashboard-card-value"><span>{{ monthBookings }}</span></div>
         </div>
         <div class="dashboard-card">
             <div class="dashboard-card-header">
-                <span>Viewing Date</span>
+                <span>Viewing Day</span>
                 <span class="material-icons icon clock">schedule</span>
             </div>
             <div class="dashboard-card-value viewing-date"><span>{{ selectedDate | date:'EEEE' }}</span></div>
@@ -29,14 +29,14 @@
                 <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let view of views"
                     [class.active]="view === gameSelectedBookingView" (click)="gameSessionBookingView(view)">
                     <ng-container [ngSwitch]="view">
-                        <ng-container *ngSwitchCase="'Grid'">
-                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon grid-icon">
-                                <rect x="3" y="3" width="7" height="7" rx="2" />
-                                <rect x="14" y="3" width="7" height="7" rx="2" />
-                                <rect x="3" y="14" width="7" height="7" rx="2" />
-                                <rect x="14" y="14" width="7" height="7" rx="2" />
+                        <ng-container *ngSwitchCase="'Calendar'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon calendar-icon">
+                                <rect x="3" y="4" width="18" height="17" rx="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
                             </svg>
-                            Grid
+                            Calendar
                         </ng-container>
                         <ng-container *ngSwitchCase="'Court'">
                             <svg width="18" height="18" viewBox="0 0 24 24" class="icon court-layout-icon">
@@ -104,7 +104,32 @@
                 </svg>
             </div>
         </div>
-        <div><button class="today-btn" (click)="resetToToday()">Today</button></div>
+        <div><button class="today-btn" (click)="resetToToday()">Today</button>
+            <button class="pick-btn" type="button" (click)="dateInput.toggle()">Pick Date</button>
+            <p-calendar #dateInput appendTo="body" [showIcon]="false" [minDate]="minDate"
+                [inputStyle]="{'width':'0px','height':'0px','border':'0','padding':'0','margin':'0','opacity':'0'}"
+                (onSelect)="onDateChange($event)">
+            </p-calendar>
+        </div>
+    </div>
+    <div class="cart-wrapper" *ngIf="selectedSlots.length">
+        <div class="cart-header">
+            <div>
+                <span class="title">Selected Slots</span>
+                <span class="count">({{selectedSlots.length}})</span>
+            </div>
+            <button class="clear-btn" type="button" (click)="clearCart()">Clear All</button>
+        </div>
+        <div class="cart-items">
+            <div class="cart-item" *ngFor="let slot of selectedSlots">
+                <div>
+                    <span class="cart-court">{{slot.fieldName}}</span>
+                    <span class="cart-time">{{slot.displayRange}}</span>
+                </div>
+                <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>
+            </div>
+        </div>
+        <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>
     </div>
     <div class="game-slot-status-wrapper" *ngIf="selectedBookingType === 'Create New'">
         <table class="game-status-table">
@@ -123,11 +148,19 @@
                         {{ slotData?.slot }}
                     </td>
                     <td *ngFor="let court of slotData?.courts;" class="slot">
-                        <span class="status"
-                            [ngClass]="isFutureTime(slotData?.slot)?(court?.status):(court?.status)+' disabled'"
-                            (click)="isFutureTime(slotData?.slot) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)">
-                            {{ court?.status | titlecase }}
-                        </span>
+                        <div class="slot-content">
+                            <span class="status"
+                                [ngClass]="isFutureTime(slotData?.startTime24)?(court?.status):(court?.status)+' disabled'">
+                                <!-- (click)="isFutureTime(slotData?.startTime24) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)"
+                                > -->
+                                {{ court?.status | titlecase }}
+                            </span>
+                            <button class="cart-btn" type="button" [disabled]="!canSelectSlot(slotData,court)"
+                                [class.selected]="isSlotSelected(slotData,court)"
+                                (click)="toggleSlotSelection(slotData,court)">
+                                {{ isSlotSelected(slotData,court) ? 'Remove' : 'Add' }}
+                            </button>
+                        </div>
                     </td>
                 </tr>
             </tbody>
@@ -156,6 +189,9 @@
                     <span class="booking-id">#{{ booking?.bookingId }}</span>
                 </div>
                 <div class="content">
+                    <p><strong>Status:</strong> <span class="booking-status-text"
+                            [ngClass]="booking?.booking_details.bookingStatus.toLowerCase()"> {{
+                            booking?.booking_details.bookingStatus }}</span></p>
                     <p><strong>Customer:</strong> {{ booking?.booking_details?.customerName }}</p>
                     <p><strong>Date:</strong> {{ bookingsDate }}</p>
                     <p><strong>Timing:</strong> {{ getTime(booking?.booking_details?.startTime) }} - {{
@@ -166,30 +202,12 @@
                     <p><strong>Amount:</strong> ${{ booking?.booking_details?.totalPrice }}</p>
                 </div>
                 <div class="edit">
-                    <div>
-                        <span class="status" [ngClass]="booking?.booking_details.bookingStatus.toLowerCase()">{{
-                            booking?.booking_details.bookingStatus }}</span>
-                    </div>
-                    <div class="action-icons">
-                        <svg *ngIf="booking?.booking_details.bookingStatus==='Booked'" class="cancel-icon"
-                            matTooltip="Cancel Booking" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                            viewBox="0 0 24 24" fill="none" (click)="cancelBooking(booking?.bookingId)" stroke="#EF2F50"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="feather feather-trash-2">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6l-1 14H6L5 6"></path>
-                            <path d="M10 11v6"></path>
-                            <path d="M14 11v6"></path>
-                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                        </svg>
-                        <svg *ngIf="booking?.booking_details.bookingStatus==='Booked'" width="24" height="24"
-                            (click)="updateBooking(booking?.booking_details)" viewBox="0 0 24 24" fill="none"
-                            stroke="#EF2F50" stroke-width="2" matTooltip="Edit booking" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                            <path d="M14 15l4-4 2 2-4 4-2 .5.5-2z"></path>
-                        </svg>
+                    <div></div>
+                    <div class="action-icons" *ngIf="booking?.booking_details.bookingStatus==='Booked'">
+                        <button type="button" class="action-btn cancel"
+                            (click)="cancelBooking(booking?.bookingId)">Cancel</button>
+                        <button type="button" class="action-btn update"
+                            (click)="updateBooking(booking?.booking_details)">Modify</button>
                     </div>
                 </div>
             </div>

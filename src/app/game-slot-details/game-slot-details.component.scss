@@ -119,6 +119,10 @@
                 }
             }
         }
+
+        .booking-type-switcher {
+            align-items: flex-end;
+        }
     }
 
     .vendor-dashboard {
@@ -242,7 +246,8 @@
             }
         }
 
-        .today-btn {
+        .today-btn,
+        .pick-btn {
             margin-top: 20px;
             padding: 8px;
             background-color: #3B82F6;
@@ -257,7 +262,12 @@
             user-select: none;
         }
 
-        .today-btn:hover {
+        .pick-btn {
+            margin-left: 10px;
+        }
+
+        .today-btn:hover,
+        .pick-btn:hover {
             background-color: #2563EB;
             transform: scale(1.05);
         }
@@ -321,6 +331,7 @@
                 color: #374151;
                 text-align: center;
                 font-weight: 700;
+                z-index: 999999;
             }
 
             .sticky-top-header {
@@ -341,6 +352,43 @@
             .slot:hover {
                 // background: #e8f4ff;
                 // cursor: pointer;
+            }
+
+            .slot {
+                .slot-content {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 6px;
+                }
+
+                .cart-btn {
+                    font-family: 'Figtree', sans-serif;
+                    font-size: 12px;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    border: 1px solid #d1d5db;
+                    background: #ffffff;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+
+                    &:hover:not(:disabled) {
+                        border-color: #EF2F50;
+                        color: #EF2F50;
+                    }
+
+                    &:disabled {
+                        opacity: 0.4;
+                        cursor: not-allowed;
+                    }
+
+                    &.selected {
+                        background: #fdf2f8;
+                        border-color: #EF2F50;
+                        color: #EF2F50;
+                        font-weight: 600;
+                    }
+                }
             }
 
             .status {
@@ -389,6 +437,98 @@
                     background: #e8ebef;
                     transform: scale(1.05);
                 }
+            }
+        }
+    }
+
+    .cart-wrapper {
+        border: 1px solid rgba(229, 231, 235, 1);
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 16px 20px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .title {
+                font-size: 16px;
+                font-weight: 600;
+                color: #0f172a;
+            }
+
+            .count {
+                font-size: 14px;
+                color: #6b7280;
+                margin-left: 6px;
+            }
+
+            .clear-btn {
+                border: none;
+                background: transparent;
+                color: #EF2F50;
+                cursor: pointer;
+                font-weight: 600;
+            }
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+            .cart-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 12px;
+                border-radius: 8px;
+                background: rgba(249, 250, 251, 1);
+                border: 1px solid rgba(229, 231, 235, 1);
+
+                .cart-court {
+                    font-size: 14px;
+                    font-weight: 600;
+                    margin-bottom: 6px;
+                    color: #111827;
+                    display: block;
+                }
+
+                .cart-time {
+                    font-size: 13px;
+                    color: #4b5563;
+                }
+
+                .remove-btn {
+                    border: none;
+                    background: transparent;
+                    color: #EF2F50;
+                    cursor: pointer;
+                    font-weight: 600;
+                }
+            }
+        }
+
+        .checkout-btn {
+            align-self: flex-end;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #EF2F50, #c2185b);
+            color: #ffffff;
+            cursor: pointer;
+            font-family: 'Figtree', sans-serif;
+            box-shadow: 0 10px 20px rgba(239, 47, 80, 0.15);
+
+            &:hover {
+                transform: scale(1.05);
             }
         }
     }
@@ -485,6 +625,25 @@
                         color: #2F4858;
                         margin: 0;
                     }
+
+                    .booking-status-text {
+                        font-size: 14px;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                        letter-spacing: 0.05em;
+                    }
+
+                    .booking-status-text.completed {
+                        color: #ffac07;
+                    }
+
+                    .booking-status-text.booked {
+                        color: #27AE60;
+                    }
+
+                    .booking-status-text.cancelled {
+                        color: #ef4444;
+                    }
                 }
 
                 .edit {
@@ -495,43 +654,34 @@
                     align-items: center;
                     gap: 20px;
 
-                    .status {
-                        padding: 4px 6px;
-                        border-radius: 8px;
-                        font-size: 14px;
-                        color: #ffffff;
-                    }
-
-                    .status.completed {
-                        background-color: #ffac07;
-                    }
-
-                    .status.booked {
-                        background-color: #27AE60;
-                    }
-
-                    .status.cancelled {
-                        background-color: #ef4444;
-                    }
-
                     .action-icons {
                         display: flex;
                         flex-direction: row;
-                        justify-content: space-between;
                         align-items: center;
                         gap: 10px;
 
-                        .cancel-icon {
-                            svg {
-                                margin-top: 2px;
-                            }
-                        }
+                        .action-btn {
+                            border: none;
+                            border-radius: 999px;
+                            padding: 8px 16px;
+                            font-size: 13px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            color: #fff;
+                            transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-                        svg {
+                            &.cancel {
+                                background: linear-gradient(135deg, #ef4444, #c2185b);
+                                box-shadow: 0 8px 18px rgba(239, 68, 68, 0.25);
+                            }
+
+                            &.update {
+                                background: linear-gradient(135deg, #10b981, #059669);
+                                box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+                            }
+
                             &:hover {
-                                transform: scale(1.05);
-                                stroke: #c2185b;
-                                cursor: pointer;
+                                transform: translateY(-1px);
                             }
                         }
                     }

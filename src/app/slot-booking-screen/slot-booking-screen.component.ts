@@ -27,7 +27,7 @@ export class SlotBookingScreenComponent {
   readonly minDuration = 0;
   readonly maxDuration = 180;
   readonly stepDuration = 30;
-  views = ['Grid', 'Court'];
+  views = ['Calendar', 'Court'];
   gameSelectedBookingView = 'Court';
   durationDisabled: any = true;
   gameName: any = '';
@@ -51,7 +51,7 @@ export class SlotBookingScreenComponent {
         this.completeVenueDetails = details;
         if (this.data) {
           this.bookingType = this.data['type'];
-          if (this.bookingType === 'new') {
+          if (this.bookingType === 'Create New') {
             this.gameName = this.data['game_name'];
             this.slotBookingForm.get('gameName')?.setValue(this.gameName);
             this.onGameChange();
@@ -158,7 +158,7 @@ export class SlotBookingScreenComponent {
       };
       if (this.bookingType === 'update') {
         this.router.navigate(['/vision-badminton/completeYourBooking'], {
-          state: { slotBookingForm: this.domeService.slotBookingFormData, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
+          state: { slotBookingForm: this.domeService.slotBookingFormData, bookingId:this.slotBookingdata.bookingID, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
         });
       }
       else {
@@ -401,8 +401,8 @@ export class SlotBookingScreenComponent {
       courtLayout = [
         null, 18, 17, 16,
         null, 15, 14, 13,
-        null, 12, 11, 10,
-        null, 9, 8, 7,
+        22, 12, 11, 10,
+        21, 9, 8, 7,
         20, 6, 5, 4,
         19, 3, 2, 1
       ];
@@ -421,7 +421,7 @@ export class SlotBookingScreenComponent {
 
   gameSessionBookingView(view: string) {
     this.gameSelectedBookingView = view;
-    if (view === 'Grid') {
+    if (view === 'Calendar') {
       this.router.navigate(['/vision-badminton/dashboard'], {
         queryParams: { name: this.gameName }
       });

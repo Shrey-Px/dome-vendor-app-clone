@@ -16,7 +16,7 @@ export class DomeServiceService {
   private gameSlotDataDetails = new BehaviorSubject<any>(null);
   gameSlotDataDetails$ = this.gameSlotDataDetails.asObservable();
   private allowed = false;
-  venueId = '68cad6b20a06da55dfb88af5';
+  venueId = '6952c1164b0c31653daf31ef';
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
@@ -78,10 +78,10 @@ export class DomeServiceService {
 
   cancelBooking(BookingID: any): Observable<any> {
     const bookingIdsJson = {
-      'bookingIds': [BookingID],
+      'bookingId': BookingID,
       'environment': 'production'
     };
-    return this.http.post(`${this.apiUrl}/dome/stripe/cancelBooking`, bookingIdsJson);
+    return this.http.post(`${this.apiUrl}/dome/stripe/cancelBookingStatus`, bookingIdsJson);
   }
 
   getBookingDetails(venueId: any, filterDate: any, sportName: any): Observable<any> {

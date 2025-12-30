@@ -5,6 +5,15 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationPopoverComponent } from '../shared/confirmation-popover/confirmation-popover.component';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
 
+interface SelectedSlot {
+  fieldName: string;
+  slotLabel: string;
+  displayRange: string;
+  startTime24: string;
+  endTime24: string;
+  durationMinutes: number;
+}
+
 @Component({
   selector: 'app-game-slot-details',
   templateUrl: './game-slot-details.component.html',
@@ -13,6 +22,7 @@ import { NgxUiLoaderService } from 'ngx-ui-loader';
 export class GameSlotDetailsComponent {
   startDate = new Date();
   endDate = new Date('9999-12-31');
+  minDate = new Date();
   dateSliderValue = 0;
   maxDays = 0;
   selectedDate = new Date();
@@ -28,15 +38,16 @@ export class GameSlotDetailsComponent {
   dayType: any;
   timeSlots: any = [];
   nonConvertionalTimeslots: any = [];
-  views = ['Grid', 'Court'];
+  views = ['Calendar', 'Court'];
   bookingTypes = ['Create New', 'Update']
-  gameSelectedBookingView = 'Grid';
+  gameSelectedBookingView = 'Calendar';
   selectedBookingType = 'Create New';
   bookings: any[] = [];
   filteredBookings: any[] = [];
   venueId: any = '';
   allcourts: any = [];
   gameDetails: any = [];
+  selectedSlots: SelectedSlot[] = [];
 
   constructor(private domeService: DomeServiceService, private ngxLoader: NgxUiLoaderService, private dialog: MatDialog, private route: ActivatedRoute, private router: Router) {
     this.ngxLoader.start();
@@ -50,6 +61,7 @@ export class GameSlotDetailsComponent {
           this.filteredBookings = this.bookings;
           this.venueId = details?.venueId;
           this.applyDateFilterForBookings();
+          this.calculateMonthBookings();
           this.getTimeSlots();
           this.getBookingsDetails(this.venueId);
           this.gameDetails = (details?.venueDetails?.availableGames).find((game: any) => game.name === this.game_name);
@@ -84,7 +96,7 @@ export class GameSlotDetailsComponent {
     this.gameSelectedBookingView = view;
     if (view === 'Court') {
       this.router.navigate(['/vision-badminton/slotbooking'], {
-        state: { game_name: this.game_name, type: 'new' }
+        state: { game_name: this.game_name, type: 'Create New' }
       });
     }
   }
@@ -111,6 +123,31 @@ export class GameSlotDetailsComponent {
     this.selectedDate = new Date(this.startDate);
     this.selectedDate.setDate(this.startDate.getDate() + value);
     this.bookingsDate = (new Date(this.selectedDate)).toLocaleDateString('en-CA');
+    this.calculateMonthBookings();
+    if (this.selectedBookingType === 'Update') {
+      this.applyDateFilterForBookings();
+    }
+    else {
+      this.getTimeSlots();
+      this.getBookingsDetails(this.venueId);
+    }
+    this.ngxLoader.stop();
+  }
+
+  onDateChange(date: any) {
+    this.ngxLoader.start();
+    this.minDateMatches = false;
+    this.maxDateMatches = false;
+    this.dateSliderValue = this.diffDays(new Date(), date) + 1;
+    if (this.dateSliderValue === 0) {
+      this.minDateMatches = true;
+    }
+    if (this.dateSliderValue === this.maxDays) {
+      this.maxDateMatches = true;
+    }
+    this.selectedDate = new Date(date);
+    this.bookingsDate = (new Date(this.selectedDate)).toLocaleDateString('en-CA');
+    this.calculateMonthBookings();
     if (this.selectedBookingType === 'Update') {
       this.applyDateFilterForBookings();
     }
@@ -171,8 +208,10 @@ export class GameSlotDetailsComponent {
   getSlotsWithCourtsStatus(courts: any[]) {
     return this.nonConvertionalTimeslots?.map((slot: any) => {
       const [startDate, endDate] = slot.split("-");
-      const slotStart = new Date(`${this.bookingsDate}T${startDate}`);
-      const slotEnd = new Date(`${this.bookingsDate}T${endDate}`);
+      const startTrimmed = startDate.trim();
+      const endTrimmed = endDate.trim();
+      const slotStart = new Date(`${this.bookingsDate}T${startTrimmed}`);
+      const slotEnd = new Date(`${this.bookingsDate}T${endTrimmed}`);
       const courtsStatus = courts?.map(court => {
         const isBooked = court?.fieldTimings?.Booked?.some((booking: any) => {
           const [bookingStart, bookingEnd] = booking.split(/-(?=\d{4}-\d{2}-\d{2}T)/);
@@ -187,7 +226,11 @@ export class GameSlotDetailsComponent {
         };
       });
       return {
-        slot: this.convertTo12h(startDate),
+        slot: this.convertTo12h(slot),
+        startTime24: startTrimmed,
+        endTime24: endTrimmed,
+        slotRangeDisplay: `${this.formatTo12Hour(startTrimmed)} - ${this.formatTo12Hour(endTrimmed)}`,
+        durationMinutes: this.calculateDurationMinutes(startTrimmed, endTrimmed),
         courts: courtsStatus
       };
     });
@@ -209,6 +252,21 @@ export class GameSlotDetailsComponent {
       minute: '2-digit',
       hour12: true
     });
+  }
+
+  formatTo12Hour(time24: string): string {
+    const date = new Date(`9999-01-01T${time24}`);
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  }
+
+  calculateDurationMinutes(startTime: string, endTime: string): number {
+    const start = new Date(`9999-01-01T${startTime}`);
+    const end = new Date(`9999-01-01T${endTime}`);
+    return Math.max(0, (end.getTime() - start.getTime()) / (1000 * 60));
   }
 
   getNextHour(time: any) {
@@ -244,6 +302,28 @@ export class GameSlotDetailsComponent {
       minute: '2-digit',
       hour12: true
     });
+  }
+
+  calculateMonthBookings() {
+    if (!this.bookings?.length) {
+      this.monthBookings = 0;
+      return;
+    }
+    const targetMonth = this.selectedDate.getMonth();
+    const targetYear = this.selectedDate.getFullYear();
+    const totalHours = this.bookings.reduce((sum: number, booking: any) => {
+      const bookingDetails = booking?.booking_details;
+      if (!bookingDetails || bookingDetails?.gameName !== this.game_name) {
+        return sum;
+      }
+      const bookingDate = new Date(bookingDetails.startTime);
+      if (bookingDate.getMonth() === targetMonth && bookingDate.getFullYear() === targetYear) {
+        const duration = parseFloat(bookingDetails.totalDuration) || 0;
+        return sum + duration;
+      }
+      return sum;
+    }, 0);
+    this.monthBookings = parseFloat(totalHours.toFixed(1));
   }
 
   bookSlot(courtName: any, timeSlot: any) {
@@ -327,12 +407,80 @@ export class GameSlotDetailsComponent {
     });
   }
 
-  isFutureTime(time12h: string): boolean {
+  isFutureTime(startTime24: string): boolean {
     const currentDate = new Date();
-    const givenDate = new Date(this.bookingsDate + 'T00:00:00');
-    const slotTime = new Date(
-      `${givenDate.getFullYear()}-${givenDate.getMonth() + 1}-${givenDate.getDate()} ${time12h}`
-    );
+    const slotTime = new Date(`${this.bookingsDate}T${startTime24}`);
     return slotTime > currentDate;
+  }
+
+  toggleSlotSelection(slotData: any, court: any) {
+    if (!this.canSelectSlot(slotData, court)) {
+      return;
+    }
+    const existingIndex = this.selectedSlots.findIndex(
+      slot => slot.fieldName === court.fieldName && slot.startTime24 === slotData.startTime24
+    );
+    if (existingIndex > -1) {
+      this.selectedSlots.splice(existingIndex, 1);
+      return;
+    }
+    this.selectedSlots.push({
+      fieldName: court.fieldName,
+      slotLabel: slotData.slot,
+      displayRange: slotData.slotRangeDisplay,
+      startTime24: slotData.startTime24,
+      endTime24: slotData.endTime24,
+      durationMinutes: slotData.durationMinutes || 30
+    });
+  }
+
+  canSelectSlot(slotData: any, court: any) {
+    return this.isFutureTime(slotData.startTime24) && court.status === 'Available';
+  }
+
+  isSlotSelected(slotData: any, court: any) {
+    return this.selectedSlots.some(slot =>
+      slot.fieldName === court.fieldName &&
+      slot.startTime24 === slotData.startTime24
+    );
+  }
+
+  clearCart() {
+    this.selectedSlots = [];
+  }
+
+  removeSlot(fieldName: string) {
+    this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== fieldName);
+  }
+
+  bookSelectedSlots() {
+    if (!this.selectedSlots.length) {
+      return;
+    }
+    const selectedSlotsPayload = this.selectedSlots.map(slot => ({
+      fieldName: slot.fieldName,
+      slotLabel: slot.slotLabel,
+      startTime24: slot.startTime24,
+      endTime24: slot.endTime24,
+      durationMinutes: slot.durationMinutes,
+      displayRange: slot.displayRange
+    }));
+    const bookingType = selectedSlotsPayload.length > 1 ? 'multiCalendar' : 'single';
+    const dateTimeRanges = selectedSlotsPayload.map(slot =>
+      this.generatingDateTimeRange(this.bookingsDate, slot.startTime24, slot.durationMinutes)
+    );
+    this.domeService.slotBookingFormData = {
+      "gameName": this.game_name,
+      "slotDateValue": this.bookingsDate,
+      "selectedSlots": selectedSlotsPayload
+    };
+    this.router.navigate(['/vision-badminton/completeYourBooking'], {
+      state: {
+        slotBookingForm: this.domeService.slotBookingFormData,
+        dateTimeRanges,
+        dayType: this.dayType,
+        bookingType: bookingType
+      }
+    });
   }
 }

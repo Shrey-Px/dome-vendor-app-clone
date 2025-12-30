@@ -11,11 +11,9 @@ export class AuthService {
 
   private readonly USERS: StaticUser[] = [
     { username: 'admin@visionbadminton.com', password: 'Admin@123', role: 'ADMIN1' },
-    { username: 'gowtham', password: 'Admin@456', role: 'ADMIN2' },
-    { username: 'chandra', password: 'Admin@789', role: 'ADMIN3' }
-  ];
+    { username: 'nithingangadhara@gmail.com', password: 'Admin@456', role: 'ADMIN2' }];
 
-  private readonly SESSION_TIME = 30 * 60 * 1000;
+  private readonly SESSION_TIME = 180 * 60 * 1000;
   private readonly KEY = 'login_session';
 
   login(username: string, password: string): boolean {

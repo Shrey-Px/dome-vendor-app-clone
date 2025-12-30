@@ -47,10 +47,10 @@
                             <div><span>Subtotal:</span></div>
                             <div><span>${{subTotal.toFixed(2)}}</span></div>
                         </div>
-                        <div class="tax">
+                        <!-- <div class="tax">
                             <div><span>Tax(13%):</span></div>
                             <div><span>${{tax.toFixed(2)}}</span></div>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="total" *ngIf="state.bookingType!=='update'">
                         <div><span>Total:</span></div>
@@ -91,7 +91,7 @@
                                 <div *ngIf="userDetailsForm.get('email')?.errors?.['required']">Email address is
                                     required
                                 </div>
-                                <div *ngIf="userDetailsForm.get('email')?.errors?.['email']">Enter a valid email address
+                                <div *ngIf="userDetailsForm.get('email')?.errors?.['email'] || userDetailsForm.get('email')?.errors?.['pattern']">Enter a valid email address
                                 </div>
                             </div>
                         </div>
@@ -112,7 +112,7 @@
                                 <div *ngIf="userDetailsForm.get('phoneNumber')?.errors?.['required']">
                                     Phone number is required</div>
                                 <div *ngIf="userDetailsForm.get('phoneNumber')?.errors?.['pattern']">
-                                    Enter a valid US phone number (e.g., 123-456-7890)
+                                    Enter a valid Canada phone number (e.g., 123-456-7890)
                                 </div>
                             </div>
                         </div>

@@ -401,8 +401,8 @@ export class SlotBookingScreenComponent {
       courtLayout = [
         null, 18, 17, 16,
         null, 15, 14, 13,
-        null, 12, 11, 10,
-        null, 9, 8, 7,
+        22, 12, 11, 10,
+        21, 9, 8, 7,
         20, 6, 5, 4,
         19, 3, 2, 1
       ];

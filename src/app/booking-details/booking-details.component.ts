@@ -45,7 +45,9 @@ export class BookingDetailsComponent {
 
   userDetailsForm = new FormGroup({
     fullName: new FormControl('', Validators.required),
-    email: new FormControl('', [Validators.required, Validators.email]),
+    email: new FormControl('', [Validators.required, Validators.email,
+    Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+    ]),
     phoneNumber: new FormControl('', [
       Validators.required,
       Validators.pattern(
@@ -60,7 +62,7 @@ export class BookingDetailsComponent {
   gameDetails: any;
   courtCost: any;
   serviceCharge: any;
-  tax: any;
+  // tax: any;
   subTotal: any;
   total: any;
   price: any = 1;
@@ -156,8 +158,9 @@ export class BookingDetailsComponent {
     this.courtCost = this.cartSlotPricing.reduce((sum, pricing) => sum + pricing.courtCost, 0);
     this.serviceCharge = this.courtCost / 100;
     this.subTotal = this.courtCost + this.serviceCharge;
-    this.tax = this.subTotal * 13 / 100;
-    this.total = this.subTotal + this.tax;
+    // this.tax = this.subTotal * 13 / 100;
+    // this.total = this.subTotal + this.tax;
+    this.total = this.subTotal;
   }
 
   calculateSlotPricing(slotTime: string, duration: number): SlotPricingInfo {
@@ -268,12 +271,14 @@ export class BookingDetailsComponent {
         const slotCost = pricing.courtCost;
         const slotConvenienceFee = slotCost / 100;
         const slotSubtotal = slotCost + slotConvenienceFee;
-        const slotTax = slotSubtotal * 13 / 100;
-        const slotTotal = slotSubtotal + slotTax;
+        // const slotTax = slotSubtotal * 13 / 100;
+        // const slotTotal = slotSubtotal + slotTax;
+        const slotTax = 0;
+        const slotTotal = slotSubtotal;
         return {
           "_id": this.generateBookingId(),
           "venue": this.completeVenueDetails?.venueId,
-          "owner_id": "68cad6b20a06da55dfb88af5",
+          "owner_id": "6952c1164b0c31653daf31ef",
           "bookingStatus": "Booked",
           "fieldName": slot.fieldName,
           "gameName": this.gameDetails.name,
@@ -346,7 +351,7 @@ export class BookingDetailsComponent {
 
   isSubmitDisabled(): any {
     return ((this.userDetailsForm.get('fullName')?.touched && this.userDetailsForm.get('fullName')?.invalid) || !(this.userDetailsForm.controls['fullName'].value !== '')) ||
-      ((this.userDetailsForm.get('email')?.errors?.['required']) || (this.userDetailsForm.get('email')?.errors?.['email']))
+      ((this.userDetailsForm.get('email')?.errors?.['required']) || (this.userDetailsForm.get('email')?.errors?.['email']) || (this.userDetailsForm.get('email')?.errors?.['pattern']))
       || (this.userDetailsForm.get('phoneNumber')?.errors?.['required'] || this.userDetailsForm.get('phoneNumber')?.errors?.['pattern'])
       ;
   }

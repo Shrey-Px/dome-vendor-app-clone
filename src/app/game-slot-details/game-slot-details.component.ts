@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomeServiceService } from '../shared/service/dome-service.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationPopoverComponent } from '../shared/confirmation-popover/confirmation-popover.component';
+import { SportSelectionDialogComponent } from '../sport-selection-dialog/sport-selection-dialog.component';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
 
 interface SelectedSlot {
@@ -12,7 +13,11 @@ interface SelectedSlot {
   startTime24: string;
   endTime24: string;
   durationMinutes: number;
+  selectedSport?: string;
 }
+
+const MULTI_SPORT_COURTS = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+const MULTI_SPORT_OPTIONS = ['Badminton', 'Pickleball'];
 
 @Component({
   selector: 'app-game-slot-details',
@@ -413,6 +418,10 @@ export class GameSlotDetailsComponent {
     return slotTime > currentDate;
   }
 
+  isMultiSportCourt(courtName: string): boolean {
+    return MULTI_SPORT_COURTS.includes(courtName);
+  }
+
   toggleSlotSelection(slotData: any, court: any) {
     if (!this.canSelectSlot(slotData, court)) {
       return;
@@ -424,13 +433,44 @@ export class GameSlotDetailsComponent {
       this.selectedSlots.splice(existingIndex, 1);
       return;
     }
+    if (this.isMultiSportCourt(court.fieldName)) {
+      this.openSportSelectionDialog(slotData, court);
+    } else {
+      this.addSlotToSelection(slotData, court, this.game_name);
+    }
+  }
+
+  openSportSelectionDialog(slotData: any, court: any) {
+    const defaultSport = MULTI_SPORT_OPTIONS.includes(this.game_name) ? this.game_name : MULTI_SPORT_OPTIONS[0];
+    const dialogRef = this.dialog.open(SportSelectionDialogComponent, {
+      autoFocus: false,
+      width: '400px',
+      disableClose: true,
+      panelClass: 'sport-selection-dialog-container',
+      data: {
+        courtName: court.fieldName,
+        currentSport: defaultSport,
+        availableSports: MULTI_SPORT_OPTIONS
+      }
+    });
+    document.querySelector('.dome-container')?.classList.add('blur');
+    dialogRef.afterClosed().subscribe(result => {
+      document.querySelector('.dome-container')?.classList.remove('blur');
+      if (result) {
+        this.addSlotToSelection(slotData, court, result);
+      }
+    });
+  }
+
+  addSlotToSelection(slotData: any, court: any, selectedSport: string) {
     this.selectedSlots.push({
       fieldName: court.fieldName,
       slotLabel: slotData.slot,
       displayRange: slotData.slotRangeDisplay,
       startTime24: slotData.startTime24,
       endTime24: slotData.endTime24,
-      durationMinutes: slotData.durationMinutes || 30
+      durationMinutes: slotData.durationMinutes || 30,
+      selectedSport: selectedSport
     });
   }
 
@@ -463,7 +503,8 @@ export class GameSlotDetailsComponent {
       startTime24: slot.startTime24,
       endTime24: slot.endTime24,
       durationMinutes: slot.durationMinutes,
-      displayRange: slot.displayRange
+      displayRange: slot.displayRange,
+      selectedSport: slot.selectedSport || this.game_name
     }));
     const bookingType = selectedSlotsPayload.length > 1 ? 'multiCalendar' : 'single';
     const dateTimeRanges = selectedSlotsPayload.map(slot =>

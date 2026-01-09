@@ -1,7 +1,7 @@
 # Dome Vendor App
 
 ## Overview
-This is an Angular 16 web application for Dome Web Booking. It's a vendor-facing application that appears to integrate with Stripe for payment processing.
+This is an Angular 16 web application for Dome Web Booking. It's a vendor-facing application that integrates with Stripe for payment processing.
 
 ## Project Structure
 - `src/` - Angular source code
@@ -37,5 +37,21 @@ Key frameworks and libraries:
 - ngx-ui-loader for loading indicators
 - Stripe.js for payments
 
+## Features
+
+### Multi-Sport Courts (Courts 19, 20, 21, 22)
+These courts support both Badminton and Pickleball bookings:
+- When a facility selects a slot on these courts, a sport selection dialog appears
+- Users can choose between Badminton or Pickleball
+- Pricing is automatically calculated based on the selected sport's rates
+- The selected sport is displayed in the cart and booking summary
+- Each booking is recorded with the correct sport type and pricing
+
+Implementation files:
+- `src/app/sport-selection-dialog/` - Sport selection dialog component
+- `src/app/game-slot-details/game-slot-details.component.ts` - Contains multi-sport court logic
+- `src/app/booking-details/booking-details.component.ts` - Handles sport-based pricing
+
 ## Recent Changes
+- 2026-01-09: Added multi-sport court feature for Courts 19, 20, 21, and 22 (Badminton/Pickleball selection)
 - 2026-01-09: Configured for Replit environment (port 5000, disabled host check)

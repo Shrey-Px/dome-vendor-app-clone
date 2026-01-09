@@ -27,6 +27,7 @@ import { LoginComponent } from './login/login.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
 import { LogoutConfirmationDialogComponent } from './logout-confirmation-dialog/logout-confirmation-dialog.component';
+import { SportSelectionDialogComponent } from './sport-selection-dialog/sport-selection-dialog.component';
 
 @NgModule({
   declarations: [
@@ -37,7 +38,8 @@ import { LogoutConfirmationDialogComponent } from './logout-confirmation-dialog/
     GameSlotDetailsComponent,
     ConfirmationPopoverComponent,
     LoginComponent,
-    LogoutConfirmationDialogComponent
+    LogoutConfirmationDialogComponent,
+    SportSelectionDialogComponent
   ],
   imports: [
     BrowserModule,

@@ -496,12 +496,22 @@
                     font-weight: 600;
                     margin-bottom: 6px;
                     color: #111827;
-                    display: block;
+                    display: inline;
+                }
+
+                .cart-sport {
+                    font-size: 13px;
+                    color: #EF2F50;
+                    font-weight: 500;
+                    margin-left: 6px;
+                    display: inline;
                 }
 
                 .cart-time {
                     font-size: 13px;
                     color: #4b5563;
+                    display: block;
+                    margin-top: 4px;
                 }
 
                 .remove-btn {

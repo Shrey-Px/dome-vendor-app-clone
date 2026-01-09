@@ -124,6 +124,7 @@
             <div class="cart-item" *ngFor="let slot of selectedSlots">
                 <div>
                     <span class="cart-court">{{slot.fieldName}}</span>
+                    <span class="cart-sport" *ngIf="slot.selectedSport && isMultiSportCourt(slot.fieldName)">({{slot.selectedSport}})</span>
                     <span class="cart-time">{{slot.displayRange}}</span>
                 </div>
                 <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>

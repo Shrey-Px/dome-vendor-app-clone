@@ -1,0 +1,20 @@
+<div class="sport-selection-dialog">
+  <h2 class="dialog-title">Select Sport for {{ data.courtName }}</h2>
+  <p class="dialog-subtitle">This is a multi-sport court. Please select which sport you want to book:</p>
+  
+  <div class="sport-options">
+    <button 
+      *ngFor="let sport of data.availableSports"
+      class="sport-option"
+      [class.selected]="selectedSport === sport"
+      (click)="selectSport(sport)">
+      <span class="sport-name">{{ sport }}</span>
+      <span class="check-icon" *ngIf="selectedSport === sport">&#10003;</span>
+    </button>
+  </div>
+
+  <div class="dialog-actions">
+    <button class="cancel-btn" (click)="onCancel()">Cancel</button>
+    <button class="confirm-btn" (click)="onConfirm()" [disabled]="!selectedSport">Confirm Selection</button>
+  </div>
+</div>

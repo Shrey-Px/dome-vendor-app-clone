@@ -594,7 +594,7 @@ export class GameSlotDetailsComponent {
     if (courtSlots.length >= MAX_SLOTS) {
       return false;
     }
-    if (courtSlots.length >= MIN_SLOTS && !this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
+    if (courtSlots.length > 0 && !this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
       return false;
     }
     return true;

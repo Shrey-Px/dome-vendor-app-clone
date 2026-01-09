@@ -398,12 +398,13 @@ export class BookingDetailsComponent {
       if (result) {
         if (result.type === 'create') {
           if (this.state.bookingType === 'multi') {
+            const originalCalendarView = this.slotBookingFormData?.gameName || 'Badminton';
             this.router.navigate(['/vision-badminton/slotbooking'], {
-              state: { game_name: this.detailsSummary.sport, type: 'Create New' }
+              state: { game_name: originalCalendarView, type: 'Create New' }
             });
           } else {
             this.router.navigate(['/vision-badminton/dashboard'], {
-              queryParams: { name: this.detailsSummary.sport }
+              queryParams: { name: this.slotBookingFormData?.gameName || this.detailsSummary.sport }
             });
           }
         }

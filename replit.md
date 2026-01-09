@@ -53,5 +53,6 @@ Implementation files:
 - `src/app/booking-details/booking-details.component.ts` - Handles sport-based pricing
 
 ## Recent Changes
+- 2026-01-09: Updated multi-sport court column headers to show "Badminton / Pickleball" and fixed "Back to change slot" navigation to return to original calendar view
 - 2026-01-09: Added multi-sport court feature for Courts 19, 20, 21, and 22 (Badminton/Pickleball selection)
 - 2026-01-09: Configured for Replit environment (port 5000, disabled host check)

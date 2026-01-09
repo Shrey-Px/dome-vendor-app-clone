@@ -1,0 +1,130 @@
+<div class="dashboard-container">
+    <div class="switcher">
+        <div class="game-booking-details-view-switcher">
+            <div class="title"><span>Booking View</span></div>
+            <div class="game-bookings-selection-control">
+                <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let view of views"
+                    [class.active]="view === gameSelectedBookingView" (click)="gameSessionBookingView(view)">
+                    <ng-container [ngSwitch]="view">
+                        <ng-container *ngSwitchCase="'Calendar'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon grid-icon">
+                                <rect x="3" y="3" width="7" height="7" rx="2" />
+                                <rect x="14" y="3" width="7" height="7" rx="2" />
+                                <rect x="3" y="14" width="7" height="7" rx="2" />
+                                <rect x="14" y="14" width="7" height="7" rx="2" />
+                            </svg>
+                            Calendar
+                        </ng-container>
+                        <ng-container *ngSwitchCase="'Court'">
+                            <svg width="18" height="18" viewBox="0 0 24 24" class="icon court-layout-icon">
+                                <rect x="3" y="3" width="18" height="6" rx="2" />
+                                <rect x="3" y="12" width="10" height="9" rx="2" />
+                                <rect x="15" y="12" width="6" height="9" rx="2" />
+                            </svg>
+                            Court
+                        </ng-container>
+                        <span *ngSwitchDefault>{{ view }}</span>
+                    </ng-container>
+                </button>
+                <div class="active-background" [style.left.%]="activePosition"></div>
+            </div>
+        </div>
+    </div>
+    <div class="date-slide-wrapper">
+        <div class="date-slider-header">
+            <div class="left-arrow" (click)="decDate()" [class.disabled]="minDateMatches">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 6L9 12L15 18" stroke="none" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div class="date-display" aria-live="polite" aria-atomic="true">
+                <span class="date">{{ selectedDate | date:'EEEE, MMMM d, yyyy' }}</span>
+                <span class="vendor-dt-txt">Calendar View</span>
+            </div>
+            <div class="right-arrow" (click)="incDate()" [class.disabled]="maxDateMatches">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 6L15 12L9 18" stroke="" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+        <div><button class="today-btn" (click)="resetToToday()">Today</button>
+            <button class="pick-btn" type="button" (click)="dateInput.toggle()">Pick Date</button>
+            <p-calendar #dateInput appendTo="body" [showIcon]="false" [minDate]="minDate"
+                [inputStyle]="{'width':'0px','height':'0px','border':'0','padding':'0','margin':'0','opacity':'0'}"
+                (onSelect)="onDateChange($event)">
+            </p-calendar>
+        </div>
+    </div>
+    <div class="cart-wrapper" *ngIf="selectedSlots.length">
+        <div class="cart-header">
+            <div>
+                <span class="title">Selected Slots</span>
+                <span class="count">({{selectedSlots.length}})</span>
+            </div>
+            <button class="clear-btn" type="button" (click)="clearCart()">Clear All</button>
+        </div>
+        <div class="cart-items">
+            <div class="cart-item" *ngFor="let slot of selectedSlots">
+                <div>
+                    <span class="cart-court">{{slot.fieldName}}</span>
+                    <span class="cart-sport" *ngIf="slot.selectedSport && slot.selectedSport !== game_name"> ({{slot.selectedSport}})</span>
+                    <span class="cart-time"> - {{slot.displayRange}}</span>
+                </div>
+                <button type="button" class="remove-btn"
+                    (click)="removeSlot(slot.fieldName, slot.startTime24)">Remove</button>
+            </div>
+        </div>
+        <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>
+    </div>
+    <div class="game-slot-status-wrapper">
+        <table class="game-status-table">
+            <thead>
+                <tr>
+                    <th class="time-column left-sticky-time sticky-top-header">Time</th>
+                    <th *ngFor="let court of allcourts" class="court-header sticky-top-header">
+                        <span class="court-name">{{ court.field_name }}</span>
+                        <span class="game-name">{{ isMultiSportCourt(court.field_name) ? 'Badminton / Pickleball' : game_slot_data.name }}</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let slotData of statusData;">
+                    <td class="time-column left-sticky-time time">
+                        {{ slotData?.slot }}
+                    </td>
+                    <td *ngFor="let court of slotData?.courts;" class="slot">
+                        <div class="slot-content">
+                            <span class="status"
+                                [ngClass]="isFutureTime(slotData?.startTime24)?(court?.status):(court?.status)+' disabled'">
+                                <!-- (click)="isFutureTime(slotData?.startTime24) && court.status === 'Available' && bookSlot(court.fieldName,slotData?.slot)"
+                                > -->
+                                {{ court?.status | titlecase }}
+                            </span>
+                            <button class="cart-btn" type="button" [disabled]="!canSelectSlot(slotData,court)"
+                                [class.selected]="isSlotSelected(slotData,court)"
+                                (click)="toggleSlotSelection(slotData,court)">
+                                {{ isSlotSelected(slotData,court) ? 'Remove' : 'Add' }}
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="legend-status">
+        <div class="legend-status-item">
+            <span class="legend-status-box available"></span> Available
+        </div>
+        <div class="legend-status-item">
+            <span class="legend-status-box booked"></span> Booked
+        </div>
+        <!-- <div class="legend-status-item">
+            <span class="legend-status-box blocked"></span> Blocked
+        </div> -->
+        <div class="legend-status-item">
+            <span>{{timeSlots[0]}} - {{getNextHour(timeSlots[timeSlots?.length -1 ])}} ({{dayType}})</span>
+        </div>
+    </div>
+</div>

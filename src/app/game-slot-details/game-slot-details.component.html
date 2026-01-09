@@ -139,7 +139,7 @@
                     <th class="time-column left-sticky-time sticky-top-header">Time</th>
                     <th *ngFor="let court of allcourts" class="court-header sticky-top-header">
                         <span class="court-name">{{ court.field_name }}</span>
-                        <span class="game-name">{{ game_slot_data.name }}</span>
+                        <span class="game-name">{{ isMultiSportCourt(court.field_name) ? 'Badminton / Pickleball' : game_slot_data.name }}</span>
                     </th>
                 </tr>
             </thead>

@@ -53,15 +53,18 @@ Implementation files:
 - `src/app/booking-details/booking-details.component.ts` - Handles sport-based pricing
 
 ### Booking Duration Constraints
-- **Minimum booking**: 1 hour (2 consecutive 30-minute slots)
-- **Maximum booking**: 3 hours (6 slots) per court
-- When selecting first slot, the next consecutive slot is automatically selected
-- Deselecting any slot from the initial 1-hour pair removes all slots for that court
-- After initial hour, additional 30-minute slots can be added/removed individually
-- Additional slots must be adjacent to existing booking (no gaps)
+- **Minimum booking**: 1 hour (2 consecutive 30-minute slots) per booking
+- **Maximum booking**: 3 hours (6 slots) per booking
+- When selecting first slot for a new booking, the next consecutive slot is automatically selected
+- Multiple separate bookings can be created on the same court (non-contiguous selections allowed)
+- Each contiguous booking group is treated independently for min/max validation
+- Deselecting any slot from a booking group with only 2 slots removes the entire group
+- After initial hour, additional 30-minute slots can be added/removed individually from ends of that booking
+- Slots can only be removed from the beginning or end of each booking group
 
 ## Recent Changes
-- 2026-01-09: Added booking duration constraints (min 1 hour, max 3 hours, auto-select consecutive slots)
+- 2026-01-09: Updated booking logic to allow multiple separate bookings per court (removed adjacency restriction for new bookings)
+- 2026-01-09: Added booking duration constraints (min 1 hour, max 3 hours per booking, auto-select consecutive slots)
 - 2026-01-09: Updated multi-sport court column headers to show "Badminton / Pickleball" and fixed "Back to change slot" navigation to return to original calendar view
 - 2026-01-09: Added multi-sport court feature for Courts 19, 20, 21, and 22 (Badminton/Pickleball selection)
 - 2026-01-09: Configured for Replit environment (port 5000, disabled host check)

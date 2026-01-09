@@ -497,13 +497,26 @@ export class GameSlotDetailsComponent {
     }
   }
 
+  getBookingGroupContainingSlot(slotData: any, courtName: string): any[] {
+    const groups = this.getContiguousGroups(courtName);
+    for (const group of groups) {
+      if (group.some((s: any) => s.startTime24 === slotData.startTime24)) {
+        return group;
+      }
+    }
+    return [];
+  }
+
   handleSlotDeselection(slotData: any, court: any, existingIndex: number) {
     const existingSlot = this.selectedSlots[existingIndex];
-    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
-    if (existingSlot.isInitialPair || courtSlots.length <= MIN_SLOTS) {
-      this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== court.fieldName);
+    const bookingGroup = this.getBookingGroupContainingSlot(slotData, court.fieldName);
+    if (existingSlot.isInitialPair || bookingGroup.length <= MIN_SLOTS) {
+      const groupTimes = bookingGroup.map(s => s.startTime24);
+      this.selectedSlots = this.selectedSlots.filter(slot =>
+        !(slot.fieldName === court.fieldName && groupTimes.includes(slot.startTime24))
+      );
     } else {
-      const slotTimes = courtSlots.map(s => s.startTime24).sort();
+      const slotTimes = bookingGroup.map(s => s.startTime24).sort();
       const firstSlotTime = slotTimes[0];
       const lastSlotTime = slotTimes[slotTimes.length - 1];
       if (slotData.startTime24 === firstSlotTime || slotData.startTime24 === lastSlotTime) {
@@ -536,12 +549,56 @@ export class GameSlotDetailsComponent {
     });
   }
 
+  getBookingGroupForSlot(slotData: any, courtName: string): any[] {
+    const courtSlots = this.getCourtSelectedSlots(courtName);
+    if (courtSlots.length === 0) return [];
+    const sortedSlots = [...courtSlots].sort((a, b) => a.startTime24.localeCompare(b.startTime24));
+    const slotIndex = this.statusData.findIndex((s: any) => s.startTime24 === slotData.startTime24);
+    for (let i = 0; i < sortedSlots.length; i++) {
+      const selectedIndex = this.statusData.findIndex((s: any) => s.startTime24 === sortedSlots[i].startTime24);
+      if (selectedIndex === slotIndex - 1 || selectedIndex === slotIndex + 1) {
+        const group: any[] = [sortedSlots[i]];
+        let left = selectedIndex - 1;
+        let right = selectedIndex + 1;
+        while (left >= 0) {
+          const leftSlot = sortedSlots.find(s => this.statusData.findIndex((sd: any) => sd.startTime24 === s.startTime24) === left);
+          if (leftSlot) { group.unshift(leftSlot); left--; } else break;
+        }
+        while (right < this.statusData.length) {
+          const rightSlot = sortedSlots.find(s => this.statusData.findIndex((sd: any) => sd.startTime24 === s.startTime24) === right);
+          if (rightSlot) { group.push(rightSlot); right++; } else break;
+        }
+        return group;
+      }
+    }
+    return [];
+  }
+
+  getContiguousGroups(courtName: string): any[][] {
+    const courtSlots = this.getCourtSelectedSlots(courtName);
+    if (courtSlots.length === 0) return [];
+    const sortedSlots = [...courtSlots].sort((a, b) => a.startTime24.localeCompare(b.startTime24));
+    const groups: any[][] = [];
+    let currentGroup: any[] = [sortedSlots[0]];
+    for (let i = 1; i < sortedSlots.length; i++) {
+      const prevIndex = this.statusData.findIndex((s: any) => s.startTime24 === sortedSlots[i - 1].startTime24);
+      const currIndex = this.statusData.findIndex((s: any) => s.startTime24 === sortedSlots[i].startTime24);
+      if (currIndex === prevIndex + 1) {
+        currentGroup.push(sortedSlots[i]);
+      } else {
+        groups.push(currentGroup);
+        currentGroup = [sortedSlots[i]];
+      }
+    }
+    groups.push(currentGroup);
+    return groups;
+  }
+
   addSlotToSelection(slotData: any, court: any, selectedSport: string) {
-    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
-    if (courtSlots.length === 0) {
-      const nextSlot = this.findNextConsecutiveSlot(slotData, court.fieldName);
-      if (!nextSlot) {
-        this.domeService.showWarning('Minimum 1 hour booking required. The next consecutive slot is not available.');
+    const adjacentGroup = this.getBookingGroupForSlot(slotData, court.fieldName);
+    if (adjacentGroup.length > 0) {
+      if (adjacentGroup.length >= MAX_SLOTS) {
+        this.domeService.showWarning(`Maximum ${MAX_SLOTS * 30} minutes (3 hours) per booking`);
         return;
       }
       this.selectedSlots.push({
@@ -552,22 +609,13 @@ export class GameSlotDetailsComponent {
         endTime24: slotData.endTime24,
         durationMinutes: slotData.durationMinutes || 30,
         selectedSport: selectedSport,
-        isInitialPair: true
-      });
-      this.selectedSlots.push({
-        fieldName: court.fieldName,
-        slotLabel: nextSlot.slot,
-        displayRange: nextSlot.slotRangeDisplay,
-        startTime24: nextSlot.startTime24,
-        endTime24: nextSlot.endTime24,
-        durationMinutes: nextSlot.durationMinutes || 30,
-        selectedSport: selectedSport,
-        isInitialPair: true
+        isInitialPair: false
       });
       return;
     }
-    if (!this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
-      this.domeService.showWarning('Additional slots must be adjacent to your existing booking');
+    const nextSlot = this.findNextConsecutiveSlot(slotData, court.fieldName);
+    if (!nextSlot) {
+      this.domeService.showWarning('Minimum 1 hour booking required. The next consecutive slot is not available.');
       return;
     }
     this.selectedSlots.push({
@@ -578,7 +626,17 @@ export class GameSlotDetailsComponent {
       endTime24: slotData.endTime24,
       durationMinutes: slotData.durationMinutes || 30,
       selectedSport: selectedSport,
-      isInitialPair: false
+      isInitialPair: true
+    });
+    this.selectedSlots.push({
+      fieldName: court.fieldName,
+      slotLabel: nextSlot.slot,
+      displayRange: nextSlot.slotRangeDisplay,
+      startTime24: nextSlot.startTime24,
+      endTime24: nextSlot.endTime24,
+      durationMinutes: nextSlot.durationMinutes || 30,
+      selectedSport: selectedSport,
+      isInitialPair: true
     });
   }
 
@@ -590,11 +648,8 @@ export class GameSlotDetailsComponent {
     if (isSelected) {
       return true;
     }
-    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
-    if (courtSlots.length >= MAX_SLOTS) {
-      return false;
-    }
-    if (courtSlots.length > 0 && !this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
+    const adjacentGroup = this.getBookingGroupForSlot(slotData, court.fieldName);
+    if (adjacentGroup.length >= MAX_SLOTS) {
       return false;
     }
     return true;
@@ -618,11 +673,14 @@ export class GameSlotDetailsComponent {
     if (!slotToRemove) {
       return;
     }
-    const courtSlots = this.getCourtSelectedSlots(fieldName);
-    if (slotToRemove.isInitialPair || courtSlots.length <= MIN_SLOTS) {
-      this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== fieldName);
+    const bookingGroup = this.getBookingGroupContainingSlot({ startTime24 }, fieldName);
+    if (slotToRemove.isInitialPair || bookingGroup.length <= MIN_SLOTS) {
+      const groupTimes = bookingGroup.map(s => s.startTime24);
+      this.selectedSlots = this.selectedSlots.filter(slot =>
+        !(slot.fieldName === fieldName && groupTimes.includes(slot.startTime24))
+      );
     } else {
-      const slotTimes = courtSlots.map(s => s.startTime24).sort();
+      const slotTimes = bookingGroup.map(s => s.startTime24).sort();
       const firstSlotTime = slotTimes[0];
       const lastSlotTime = slotTimes[slotTimes.length - 1];
       if (startTime24 === firstSlotTime || startTime24 === lastSlotTime) {
@@ -641,14 +699,16 @@ export class GameSlotDetailsComponent {
     }
     const courts = [...new Set(this.selectedSlots.map(slot => slot.fieldName))];
     for (const court of courts) {
-      const courtSlots = this.getCourtSelectedSlots(court);
-      if (courtSlots.length < MIN_SLOTS) {
-        this.domeService.showWarning(`Minimum ${MIN_SLOTS * 30} minutes (1 hour) booking required for ${court}`);
-        return;
-      }
-      if (courtSlots.length > MAX_SLOTS) {
-        this.domeService.showWarning(`Maximum ${MAX_SLOTS * 30} minutes (3 hours) booking allowed per court`);
-        return;
+      const groups = this.getContiguousGroups(court);
+      for (const group of groups) {
+        if (group.length < MIN_SLOTS) {
+          this.domeService.showWarning(`Minimum ${MIN_SLOTS * 30} minutes (1 hour) booking required for ${court}`);
+          return;
+        }
+        if (group.length > MAX_SLOTS) {
+          this.domeService.showWarning(`Maximum ${MAX_SLOTS * 30} minutes (3 hours) per booking`);
+          return;
+        }
       }
     }
     const selectedSlotsPayload = this.selectedSlots.map(slot => ({

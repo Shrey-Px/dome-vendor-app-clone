@@ -14,10 +14,13 @@ interface SelectedSlot {
   endTime24: string;
   durationMinutes: number;
   selectedSport?: string;
+  isInitialPair?: boolean;
 }
 
 const MULTI_SPORT_COURTS = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
 const MULTI_SPORT_OPTIONS = ['Badminton', 'Pickleball'];
+const MIN_SLOTS = 2;
+const MAX_SLOTS = 6;
 
 @Component({
   selector: 'app-game-slot-details',
@@ -422,6 +425,60 @@ export class GameSlotDetailsComponent {
     return MULTI_SPORT_COURTS.includes(courtName);
   }
 
+  getCourtSelectedSlots(courtName: string): SelectedSlot[] {
+    return this.selectedSlots.filter(slot => slot.fieldName === courtName);
+  }
+
+  findNextConsecutiveSlot(currentSlotData: any, courtName: string): any {
+    const currentIndex = this.statusData.findIndex(
+      (slot: any) => slot.startTime24 === currentSlotData.startTime24
+    );
+    if (currentIndex === -1 || currentIndex >= this.statusData.length - 1) {
+      return null;
+    }
+    const nextSlot = this.statusData[currentIndex + 1];
+    const courtStatus = nextSlot?.courts?.find((c: any) => c.fieldName === courtName);
+    if (courtStatus?.status === 'Available' && this.isFutureTime(nextSlot.startTime24)) {
+      return nextSlot;
+    }
+    return null;
+  }
+
+  findPreviousConsecutiveSlot(currentSlotData: any, courtName: string): any {
+    const currentIndex = this.statusData.findIndex(
+      (slot: any) => slot.startTime24 === currentSlotData.startTime24
+    );
+    if (currentIndex <= 0) {
+      return null;
+    }
+    const prevSlot = this.statusData[currentIndex - 1];
+    const courtStatus = prevSlot?.courts?.find((c: any) => c.fieldName === courtName);
+    if (courtStatus?.status === 'Available' && this.isFutureTime(prevSlot.startTime24)) {
+      return prevSlot;
+    }
+    return null;
+  }
+
+  isSlotAdjacentToExisting(slotData: any, courtName: string): boolean {
+    const courtSlots = this.getCourtSelectedSlots(courtName);
+    if (courtSlots.length === 0) {
+      return true;
+    }
+    const slotTimes = courtSlots.map(s => s.startTime24).sort();
+    const firstSlotTime = slotTimes[0];
+    const lastSlotTime = slotTimes[slotTimes.length - 1];
+    const currentIndex = this.statusData.findIndex(
+      (slot: any) => slot.startTime24 === slotData.startTime24
+    );
+    const firstIndex = this.statusData.findIndex(
+      (slot: any) => slot.startTime24 === firstSlotTime
+    );
+    const lastIndex = this.statusData.findIndex(
+      (slot: any) => slot.startTime24 === lastSlotTime
+    );
+    return currentIndex === firstIndex - 1 || currentIndex === lastIndex + 1;
+  }
+
   toggleSlotSelection(slotData: any, court: any) {
     if (!this.canSelectSlot(slotData, court)) {
       return;
@@ -430,13 +487,30 @@ export class GameSlotDetailsComponent {
       slot => slot.fieldName === court.fieldName && slot.startTime24 === slotData.startTime24
     );
     if (existingIndex > -1) {
-      this.selectedSlots.splice(existingIndex, 1);
+      this.handleSlotDeselection(slotData, court, existingIndex);
       return;
     }
     if (this.isMultiSportCourt(court.fieldName)) {
       this.openSportSelectionDialog(slotData, court);
     } else {
       this.addSlotToSelection(slotData, court, this.game_name);
+    }
+  }
+
+  handleSlotDeselection(slotData: any, court: any, existingIndex: number) {
+    const existingSlot = this.selectedSlots[existingIndex];
+    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
+    if (existingSlot.isInitialPair || courtSlots.length <= MIN_SLOTS) {
+      this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== court.fieldName);
+    } else {
+      const slotTimes = courtSlots.map(s => s.startTime24).sort();
+      const firstSlotTime = slotTimes[0];
+      const lastSlotTime = slotTimes[slotTimes.length - 1];
+      if (slotData.startTime24 === firstSlotTime || slotData.startTime24 === lastSlotTime) {
+        this.selectedSlots.splice(existingIndex, 1);
+      } else {
+        this.domeService.showWarning('You can only remove slots from the beginning or end of your booking');
+      }
     }
   }
 
@@ -463,6 +537,39 @@ export class GameSlotDetailsComponent {
   }
 
   addSlotToSelection(slotData: any, court: any, selectedSport: string) {
+    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
+    if (courtSlots.length === 0) {
+      const nextSlot = this.findNextConsecutiveSlot(slotData, court.fieldName);
+      if (!nextSlot) {
+        this.domeService.showWarning('Minimum 1 hour booking required. The next consecutive slot is not available.');
+        return;
+      }
+      this.selectedSlots.push({
+        fieldName: court.fieldName,
+        slotLabel: slotData.slot,
+        displayRange: slotData.slotRangeDisplay,
+        startTime24: slotData.startTime24,
+        endTime24: slotData.endTime24,
+        durationMinutes: slotData.durationMinutes || 30,
+        selectedSport: selectedSport,
+        isInitialPair: true
+      });
+      this.selectedSlots.push({
+        fieldName: court.fieldName,
+        slotLabel: nextSlot.slot,
+        displayRange: nextSlot.slotRangeDisplay,
+        startTime24: nextSlot.startTime24,
+        endTime24: nextSlot.endTime24,
+        durationMinutes: nextSlot.durationMinutes || 30,
+        selectedSport: selectedSport,
+        isInitialPair: true
+      });
+      return;
+    }
+    if (!this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
+      this.domeService.showWarning('Additional slots must be adjacent to your existing booking');
+      return;
+    }
     this.selectedSlots.push({
       fieldName: court.fieldName,
       slotLabel: slotData.slot,
@@ -470,12 +577,27 @@ export class GameSlotDetailsComponent {
       startTime24: slotData.startTime24,
       endTime24: slotData.endTime24,
       durationMinutes: slotData.durationMinutes || 30,
-      selectedSport: selectedSport
+      selectedSport: selectedSport,
+      isInitialPair: false
     });
   }
 
   canSelectSlot(slotData: any, court: any) {
-    return this.isFutureTime(slotData.startTime24) && court.status === 'Available';
+    if (!this.isFutureTime(slotData.startTime24) || court.status !== 'Available') {
+      return false;
+    }
+    const isSelected = this.isSlotSelected(slotData, court);
+    if (isSelected) {
+      return true;
+    }
+    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
+    if (courtSlots.length >= MAX_SLOTS) {
+      return false;
+    }
+    if (courtSlots.length >= MIN_SLOTS && !this.isSlotAdjacentToExisting(slotData, court.fieldName)) {
+      return false;
+    }
+    return true;
   }
 
   isSlotSelected(slotData: any, court: any) {
@@ -489,13 +611,45 @@ export class GameSlotDetailsComponent {
     this.selectedSlots = [];
   }
 
-  removeSlot(fieldName: string) {
-    this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== fieldName);
+  removeSlot(fieldName: string, startTime24: string) {
+    const slotToRemove = this.selectedSlots.find(
+      slot => slot.fieldName === fieldName && slot.startTime24 === startTime24
+    );
+    if (!slotToRemove) {
+      return;
+    }
+    const courtSlots = this.getCourtSelectedSlots(fieldName);
+    if (slotToRemove.isInitialPair || courtSlots.length <= MIN_SLOTS) {
+      this.selectedSlots = this.selectedSlots.filter(slot => slot.fieldName !== fieldName);
+    } else {
+      const slotTimes = courtSlots.map(s => s.startTime24).sort();
+      const firstSlotTime = slotTimes[0];
+      const lastSlotTime = slotTimes[slotTimes.length - 1];
+      if (startTime24 === firstSlotTime || startTime24 === lastSlotTime) {
+        this.selectedSlots = this.selectedSlots.filter(
+          slot => !(slot.fieldName === fieldName && slot.startTime24 === startTime24)
+        );
+      } else {
+        this.domeService.showWarning('You can only remove slots from the beginning or end of your booking');
+      }
+    }
   }
 
   bookSelectedSlots() {
     if (!this.selectedSlots.length) {
       return;
+    }
+    const courts = [...new Set(this.selectedSlots.map(slot => slot.fieldName))];
+    for (const court of courts) {
+      const courtSlots = this.getCourtSelectedSlots(court);
+      if (courtSlots.length < MIN_SLOTS) {
+        this.domeService.showWarning(`Minimum ${MIN_SLOTS * 30} minutes (1 hour) booking required for ${court}`);
+        return;
+      }
+      if (courtSlots.length > MAX_SLOTS) {
+        this.domeService.showWarning(`Maximum ${MAX_SLOTS * 30} minutes (3 hours) booking allowed per court`);
+        return;
+      }
     }
     const selectedSlotsPayload = this.selectedSlots.map(slot => ({
       fieldName: slot.fieldName,

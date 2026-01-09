@@ -127,7 +127,7 @@
                     <span class="cart-sport" *ngIf="slot.selectedSport && isMultiSportCourt(slot.fieldName)">({{slot.selectedSport}})</span>
                     <span class="cart-time">{{slot.displayRange}}</span>
                 </div>
-                <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName)">Remove</button>
+                <button type="button" class="remove-btn" (click)="removeSlot(slot.fieldName, slot.startTime24)">Remove</button>
             </div>
         </div>
         <button class="checkout-btn" type="button" (click)="bookSelectedSlots()">Book Selected Slots</button>

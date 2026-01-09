@@ -397,7 +397,7 @@ export class BookingDetailsComponent {
       document.querySelector('.dome-container')?.classList.remove('blur');
       if (result) {
         if (result.type === 'create') {
-          if (this.state.bookingType === 'multi') {
+          if (this.state.bookingType === 'multi' || this.state.bookingType === 'multiCalendar') {
             const originalCalendarView = this.slotBookingFormData?.gameName || 'Badminton';
             this.router.navigate(['/vision-badminton/slotbooking'], {
               state: { game_name: originalCalendarView, type: 'Create New' }

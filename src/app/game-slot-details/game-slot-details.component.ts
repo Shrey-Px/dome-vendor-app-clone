@@ -594,10 +594,35 @@ export class GameSlotDetailsComponent {
     return groups;
   }
 
+  getProspectiveGroupSize(slotData: any, courtName: string): number {
+    const courtSlots = this.getCourtSelectedSlots(courtName);
+    if (courtSlots.length === 0) return 0;
+    const slotIndex = this.statusData.findIndex((s: any) => s.startTime24 === slotData.startTime24);
+    const selectedIndices = new Set(
+      courtSlots.map(s => this.statusData.findIndex((sd: any) => sd.startTime24 === s.startTime24))
+    );
+    let leftCount = 0;
+    let left = slotIndex - 1;
+    while (left >= 0 && selectedIndices.has(left)) {
+      leftCount++;
+      left--;
+    }
+    let rightCount = 0;
+    let right = slotIndex + 1;
+    while (right < this.statusData.length && selectedIndices.has(right)) {
+      rightCount++;
+      right++;
+    }
+    if (leftCount === 0 && rightCount === 0) {
+      return 0;
+    }
+    return leftCount + 1 + rightCount;
+  }
+
   addSlotToSelection(slotData: any, court: any, selectedSport: string) {
-    const adjacentGroup = this.getBookingGroupForSlot(slotData, court.fieldName);
-    if (adjacentGroup.length > 0) {
-      if (adjacentGroup.length >= MAX_SLOTS) {
+    const prospectiveSize = this.getProspectiveGroupSize(slotData, court.fieldName);
+    if (prospectiveSize > 0) {
+      if (prospectiveSize > MAX_SLOTS) {
         this.domeService.showWarning(`Maximum ${MAX_SLOTS * 30} minutes (3 hours) per booking`);
         return;
       }
@@ -642,14 +667,6 @@ export class GameSlotDetailsComponent {
 
   canSelectSlot(slotData: any, court: any) {
     if (!this.isFutureTime(slotData.startTime24) || court.status !== 'Available') {
-      return false;
-    }
-    const isSelected = this.isSlotSelected(slotData, court);
-    if (isSelected) {
-      return true;
-    }
-    const adjacentGroup = this.getBookingGroupForSlot(slotData, court.fieldName);
-    if (adjacentGroup.length >= MAX_SLOTS) {
       return false;
     }
     return true;

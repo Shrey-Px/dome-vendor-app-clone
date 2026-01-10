@@ -91,8 +91,8 @@ export class BookingDetailsComponent {
       this.detailsSummary.duration = `${slot.durationMinutes} Mins`;
       this.detailsSummary.dateTime = slot.displayRange;
     } else if (this.cartSlots.length > 1) {
-      const slotNames = this.cartSlots.map(slot => slot.fieldName).join(', ');
-      this.detailsSummary.court = slotNames;
+      const uniqueCourts = [...new Set(this.cartSlots.map(slot => slot.fieldName))];
+      this.detailsSummary.court = uniqueCourts.join(', ');
       this.detailsSummary.duration = 'Multiple durations';
       this.detailsSummary.dateTime = 'Multiple time slots';
     } else {
@@ -398,9 +398,9 @@ export class BookingDetailsComponent {
       if (result) {
         if (result.type === 'create') {
           if (this.state.bookingType === 'multi' || this.state.bookingType === 'multiCalendar') {
-            const originalCalendarView = this.slotBookingFormData?.gameName || 'Badminton';
-            this.router.navigate(['/vision-badminton/slotbooking'], {
-              state: { game_name: originalCalendarView, type: 'Create New' }
+            const originalGameName = this.slotBookingFormData?.gameName || 'Badminton';
+            this.router.navigate(['/vision-badminton/dashboard'], {
+              queryParams: { name: originalGameName }
             });
           } else {
             this.router.navigate(['/vision-badminton/dashboard'], {

@@ -25,6 +25,7 @@ export class SlotBookingScreenComponent {
   dateTimeRange: any;
   minDate: string = new Date().toISOString().split('T')[0];
   readonly minDuration = 0;
+  readonly minBookableDuration = 60;
   readonly maxDuration = 180;
   readonly stepDuration = 30;
   views = ['Calendar', 'Court'];
@@ -290,10 +291,19 @@ export class SlotBookingScreenComponent {
     }));
     const current: any = this.slotBookingForm.get('durationValue')?.value;
     if (incDecvalue === 'increment') {
-      this.slotBookingForm.get('durationValue')?.setValue(current + this.stepDuration);
+      if (current < this.minBookableDuration) {
+        this.slotBookingForm.get('durationValue')?.setValue(this.minBookableDuration);
+      } else {
+        this.slotBookingForm.get('durationValue')?.setValue(current + this.stepDuration);
+      }
     }
     else if (incDecvalue === 'decrement') {
-      this.slotBookingForm.get('durationValue')?.setValue(current - this.stepDuration);
+      const newValue = current - this.stepDuration;
+      if (newValue < this.minBookableDuration) {
+        this.slotBookingForm.get('durationValue')?.setValue(this.minDuration);
+      } else {
+        this.slotBookingForm.get('durationValue')?.setValue(newValue);
+      }
     }
     else {
       this.slotBookingForm.get('durationValue')?.setValue(this.minDuration);

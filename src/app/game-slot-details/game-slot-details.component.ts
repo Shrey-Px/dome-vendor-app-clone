@@ -319,19 +319,17 @@ export class GameSlotDetailsComponent {
     }
     const targetMonth = this.selectedDate.getMonth();
     const targetYear = this.selectedDate.getFullYear();
-    const totalHours = this.bookings.reduce((sum: number, booking: any) => {
+    this.monthBookings = this.bookings.filter((booking: any) => {
       const bookingDetails = booking?.booking_details;
       if (!bookingDetails || bookingDetails?.gameName !== this.game_name) {
-        return sum;
+        return false;
+      }
+      if (bookingDetails?.bookingStatus !== 'Booked') {
+        return false;
       }
       const bookingDate = new Date(bookingDetails.startTime);
-      if (bookingDate.getMonth() === targetMonth && bookingDate.getFullYear() === targetYear) {
-        const duration = parseFloat(bookingDetails.totalDuration) || 0;
-        return sum + duration;
-      }
-      return sum;
-    }, 0);
-    this.monthBookings = parseFloat(totalHours.toFixed(1));
+      return bookingDate.getMonth() === targetMonth && bookingDate.getFullYear() === targetYear;
+    }).length;
   }
 
   bookSlot(courtName: any, timeSlot: any) {

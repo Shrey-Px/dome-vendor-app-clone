@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeServiceService } from '../shared/service/dome-service.service';
+import { BookingExportService } from '../shared/service/booking-export.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationPopoverComponent } from '../shared/confirmation-popover/confirmation-popover.component';
 import { SportSelectionDialogComponent } from '../sport-selection-dialog/sport-selection-dialog.component';
@@ -57,7 +58,7 @@ export class GameSlotDetailsComponent {
   gameDetails: any = [];
   selectedSlots: SelectedSlot[] = [];
 
-  constructor(private domeService: DomeServiceService, private ngxLoader: NgxUiLoaderService, private dialog: MatDialog, private route: ActivatedRoute, private router: Router) {
+  constructor(private domeService: DomeServiceService, private bookingExportService: BookingExportService, private ngxLoader: NgxUiLoaderService, private dialog: MatDialog, private route: ActivatedRoute, private router: Router) {
     this.ngxLoader.start();
     this.route.queryParams.subscribe(params => {
       this.game_name = params['name'];
@@ -777,5 +778,17 @@ export class GameSlotDetailsComponent {
     localStorage.setItem(`payment_status_${booking.bookingId}`, 'Completed');
     booking.booking_details.paymentStatus = 'Completed';
     this.domeService.showSuccess('Payment status updated');
+  }
+
+  exportMonthlyBookings() {
+    if (this.filteredBookings.length === 0) {
+      this.domeService.showError('No bookings to export');
+      return;
+    }
+    const date = new Date(this.bookingsDate);
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+    this.bookingExportService.exportBookingsToExcel(this.filteredBookings, month, year);
+    this.domeService.showSuccess('Bookings exported to Excel');
   }
 }

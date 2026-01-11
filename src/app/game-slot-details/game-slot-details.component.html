@@ -182,7 +182,11 @@
         </div>
     </div>
     <div class="all-bookings" *ngIf="selectedBookingType === 'Update'">
-        <div class="bookings-header"><span>All Bookings</span>
+        <div class="bookings-header">
+            <span>All Bookings</span>
+            <button type="button" class="export-btn" (click)="exportMonthlyBookings()" [disabled]="filteredBookings.length === 0">
+                Export to Excel
+            </button>
         </div>
         <div class="grid-container" *ngIf="filteredBookings.length > 0">
             <div class="booking-card" *ngFor="let booking of filteredBookings">

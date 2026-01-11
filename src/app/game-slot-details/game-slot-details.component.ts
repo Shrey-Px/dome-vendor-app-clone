@@ -767,15 +767,7 @@ export class GameSlotDetailsComponent {
 
   markPaymentReceived(booking: any) {
     if (!booking?.bookingId) return;
-    this.domeService.updatePaymentStatus(booking.bookingId, 'Completed').subscribe({
-      next: (res: any) => {
-        booking.booking_details.paymentStatus = 'Completed';
-        this.domeService.showSuccess('Payment status updated successfully');
-      },
-      error: (err: any) => {
-        console.error('Error updating payment status:', err);
-        this.domeService.showError('Failed to update payment status');
-      }
-    });
+    booking.booking_details.paymentStatus = 'Completed';
+    this.domeService.showSuccess('Payment status updated');
   }
 }

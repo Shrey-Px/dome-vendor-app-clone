@@ -674,7 +674,7 @@
 
                     .payment-received-btn {
                         font-family: 'Figtree', sans-serif;
-                        background: linear-gradient(135deg, #10b981, #059669);
+                        background: #6B7280;
                         color: #fff;
                         border: none;
                         border-radius: 6px;
@@ -683,11 +683,12 @@
                         font-weight: 600;
                         cursor: pointer;
                         transition: transform 0.2s ease, box-shadow 0.2s ease;
-                        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+                        box-shadow: 0 4px 10px rgba(107, 114, 128, 0.25);
 
                         &:hover {
+                            background: #4B5563;
                             transform: translateY(-1px);
-                            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+                            box-shadow: 0 6px 14px rgba(107, 114, 128, 0.3);
                         }
                     }
                 }

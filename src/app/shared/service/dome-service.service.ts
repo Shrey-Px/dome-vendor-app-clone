@@ -101,14 +101,6 @@ export class DomeServiceService {
     return this.http.post(`${this.apiUrl}/dome/stripe/updateBookingSchedule`, updateBookingJson);
   }
 
-  updatePaymentStatus(bookingId: string, paymentStatus: string): Observable<any> {
-    const payload = {
-      "bookingId": bookingId,
-      "paymentStatus": paymentStatus
-    };
-    return this.http.post(`${this.apiUrl}/dome/stripe/updatePaymentStatus`, payload);
-  }
-
   showSuccess(message: string) {
     this.toastr.success(message, 'Success', {
       timeOut: 2000,

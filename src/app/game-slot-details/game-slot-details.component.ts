@@ -781,14 +781,23 @@ export class GameSlotDetailsComponent {
   }
 
   exportMonthlyBookings() {
-    if (this.filteredBookings.length === 0) {
-      this.domeService.showError('No bookings to export');
-      return;
-    }
     const date = new Date(this.bookingsDate);
     const month = date.getMonth() + 1;
     const year = date.getFullYear();
-    this.bookingExportService.exportBookingsToExcel(this.filteredBookings, month, year);
+    
+    const monthlyBookings = this.bookings?.filter((booking: any) => {
+      const bookingDate = new Date(booking?.booking_details?.startTime);
+      return bookingDate.getMonth() + 1 === month && 
+             bookingDate.getFullYear() === year &&
+             booking?.booking_details?.gameName === this.game_name;
+    }) || [];
+    
+    if (monthlyBookings.length === 0) {
+      this.domeService.showError('No bookings found for this month');
+      return;
+    }
+    
+    this.bookingExportService.exportBookingsToExcel(monthlyBookings, month, year);
     this.domeService.showSuccess('Bookings exported to Excel');
   }
 }

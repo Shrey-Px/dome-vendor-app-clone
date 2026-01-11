@@ -71,7 +71,20 @@ Implementation files:
 - Payment status persists in browser localStorage (same device/browser only)
 - No backend API calls are made for payment status updates
 
+### Export Bookings to Excel
+- "Export to Excel" button appears in Update Bookings view header
+- Exports bookings for the selected date's month to an Excel file
+- Excel file contains two sheets:
+  - **Booking List**: Tabular format with all booking details (ID, date, time, court, sport, customer, contact, status, payment, duration, price)
+  - **Calendar View**: Monthly grid showing bookings by day
+- Payment status in export reflects localStorage-stored status
+
+Implementation files:
+- `src/app/shared/service/booking-export.service.ts` - Export logic
+- Uses SheetJS (xlsx) and file-saver libraries
+
 ## Recent Changes
+- 2026-01-12: Added export bookings to Excel feature with list and calendar format sheets
 - 2026-01-12: Added payment status tracking with "Payment received" button for vendor bookings
 - 2026-01-12: Changed vendor booking success message from "Payment Successful" to "Booking Successful"
 - 2026-01-11: Fixed payment success message to show correct total booking duration

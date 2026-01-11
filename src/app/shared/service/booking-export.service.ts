@@ -83,8 +83,14 @@ export class BookingExportService {
 
     const sheetData = [headers, ...data];
     
-    const totalHours = data.reduce((sum, row) => sum + (parseFloat(String(row[11])) || 0), 0);
-    const totalRevenue = data.reduce((sum, row) => sum + (parseFloat(String(row[12])) || 0), 0);
+    const totalHours = data.reduce((sum, row) => {
+      const val = parseFloat(String(row[11]));
+      return sum + (isNaN(val) ? 0 : val);
+    }, 0);
+    const totalRevenue = data.reduce((sum, row) => {
+      const val = parseFloat(String(row[12]));
+      return sum + (isNaN(val) ? 0 : val);
+    }, 0);
     
     sheetData.push([]);
     sheetData.push(['', '', '', '', '', '', '', '', '', 'TOTALS:', '', totalHours.toFixed(1), totalRevenue.toFixed(2)]);
@@ -189,10 +195,13 @@ export class BookingExportService {
 
   private getPaymentStatusForExport(booking: any): string {
     const bookingId = booking?.bookingId;
-    if (bookingId && typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(`payment_status_${bookingId}`);
-      if (stored === 'Completed') {
-        return 'Completed';
+    if (bookingId && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const stored = localStorage.getItem(`payment_status_${bookingId}`);
+        if (stored === 'Completed') {
+          return 'Completed';
+        }
+      } catch (e) {
       }
     }
     const details = booking?.booking_details;

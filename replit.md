@@ -62,7 +62,18 @@ Implementation files:
 - After initial hour, additional 30-minute slots can be added/removed individually from ends of that booking
 - Slots can only be removed from the beginning or end of each booking group
 
+### Payment Status Tracking
+- Bookings display a "Payment" field in Update Booking view
+- Mobile/user app bookings show "Completed" payment status
+- Vendor dashboard bookings show "Pending" payment status by default
+- "Payment received" button appears for pending vendor bookings
+- Clicking the button updates payment status from "Pending" to "Completed"
+
 ## Recent Changes
+- 2026-01-12: Added payment status tracking with "Payment received" button for vendor bookings
+- 2026-01-12: Changed vendor booking success message from "Payment Successful" to "Booking Successful"
+- 2026-01-11: Fixed payment success message to show correct total booking duration
+- 2026-01-11: Fixed "This Month's Bookings" to count number of bookings instead of total hours
 - 2026-01-09: Updated booking logic to allow multiple separate bookings per court (removed adjacency restriction for new bookings)
 - 2026-01-09: Added booking duration constraints (min 1 hour, max 3 hours per booking, auto-select consecutive slots)
 - 2026-01-09: Updated multi-sport court column headers to show "Badminton / Pickleball" and fixed "Back to change slot" navigation to return to original calendar view

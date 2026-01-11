@@ -654,6 +654,42 @@
                     .booking-status-text.cancelled {
                         color: #ef4444;
                     }
+
+                    .payment-status-row {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                    }
+
+                    .payment-completed {
+                        color: #27AE60;
+                        font-weight: 600;
+                    }
+
+                    .payment-pending {
+                        color: #f59e0b;
+                        font-weight: 600;
+                    }
+
+                    .payment-received-btn {
+                        font-family: 'Figtree', sans-serif;
+                        background: linear-gradient(135deg, #10b981, #059669);
+                        color: #fff;
+                        border: none;
+                        border-radius: 6px;
+                        padding: 4px 10px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: transform 0.2s ease, box-shadow 0.2s ease;
+                        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+
+                        &:hover {
+                            transform: translateY(-1px);
+                            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+                        }
+                    }
                 }
 
                 .edit {

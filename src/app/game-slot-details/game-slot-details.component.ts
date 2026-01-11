@@ -753,4 +753,29 @@ export class GameSlotDetailsComponent {
       }
     });
   }
+
+  getPaymentStatus(booking: any): string {
+    const details = booking?.booking_details;
+    if (details?.paymentStatus === 'Completed') {
+      return 'Completed';
+    }
+    if (details?.isBookedByVendor === true || details?.source === 'web') {
+      return details?.paymentStatus || 'Pending';
+    }
+    return 'Completed';
+  }
+
+  markPaymentReceived(booking: any) {
+    if (!booking?.bookingId) return;
+    this.domeService.updatePaymentStatus(booking.bookingId, 'Completed').subscribe({
+      next: (res: any) => {
+        booking.booking_details.paymentStatus = 'Completed';
+        this.domeService.showSuccess('Payment status updated successfully');
+      },
+      error: (err: any) => {
+        console.error('Error updating payment status:', err);
+        this.domeService.showError('Failed to update payment status');
+      }
+    });
+  }
 }

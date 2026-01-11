@@ -201,6 +201,17 @@
                     <p><strong>Court:</strong> {{ booking?.booking_details?.fieldName }}</p>
                     <p><strong>Sport:</strong> {{ game_name }}</p>
                     <p><strong>Amount:</strong> ${{ booking?.booking_details?.totalPrice }}</p>
+                    <p class="payment-status-row">
+                        <strong>Payment:</strong> 
+                        <span [ngClass]="{'payment-completed': getPaymentStatus(booking) === 'Completed', 'payment-pending': getPaymentStatus(booking) === 'Pending'}">
+                            {{ getPaymentStatus(booking) }}
+                        </span>
+                        <button type="button" class="payment-received-btn" 
+                            *ngIf="getPaymentStatus(booking) === 'Pending' && booking?.booking_details?.bookingStatus === 'Booked'"
+                            (click)="markPaymentReceived(booking)">
+                            Payment received
+                        </button>
+                    </p>
                 </div>
                 <div class="edit">
                     <div></div>

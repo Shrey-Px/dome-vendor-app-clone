@@ -354,7 +354,10 @@ export class BookingDetailsComponent {
         next: (responses: any) => {
           bookingIds = responses.map((booking: any) => booking.bookingId);
           console.log('Booking Created Successfully');
-          this.router.navigate(['/vision-badminton/paymentSuccess']);
+          const bookingSummary = this.buildBookingSummary();
+          this.router.navigate(['/vision-badminton/paymentSuccess'], {
+            state: { bookingSummary }
+          });
         },
         error: (err) => {
           console.error('Error:', err)
@@ -418,6 +421,38 @@ export class BookingDetailsComponent {
     return Array.from(bytes)
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
+  }
+
+  buildBookingSummary(): any {
+    const venueName = this.completeVenueDetails?.venueDetails?.venueName || 'the venue';
+    const sport = this.detailsSummary.sport || this.slotBookingFormData?.gameName || 'Badminton';
+    const bookingDate = this.slotBookingFormData?.slotDateValue;
+    const totalDurationMins = this.cartSlots.reduce((sum, slot) => sum + slot.durationMinutes, 0);
+    let startTimeStr = '';
+    let endTimeStr = '';
+    if (this.cartSlots.length > 0) {
+      const sortedSlots = [...this.cartSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const firstSlot = sortedSlots[0];
+      const lastSlot = sortedSlots[sortedSlots.length - 1];
+      startTimeStr = this.formatTimeDisplay(firstSlot.startTime);
+      const lastEndTime = this.gameEndTime(lastSlot.startTime, lastSlot.durationMinutes);
+      endTimeStr = this.formatTimeDisplay(lastEndTime);
+    }
+    return {
+      sport,
+      venueName,
+      bookingDate,
+      startTime: startTimeStr,
+      endTime: endTimeStr,
+      totalDurationMins
+    };
+  }
+
+  formatTimeDisplay(time24: string): string {
+    const [hours, minutes] = time24.split(':').map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '.');
   }
 
   completeUpdate() {

@@ -23,11 +23,31 @@ export class PaymentSuccessComponent {
 
   amount: any;
   bookingDetails = "";
+  bookingSummary: any = null;
 
   constructor(private router: Router) {
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras.state as any;
+    if (state?.bookingSummary) {
+      this.bookingSummary = state.bookingSummary;
+      this.buildBookingDetailsMessage();
+    }
   }
 
   ngOnInit(): void { }
+
+  buildBookingDetailsMessage() {
+    if (!this.bookingSummary) return;
+    const { sport, venueName, bookingDate, startTime, endTime } = this.bookingSummary;
+    const formattedDate = this.formatDate(bookingDate);
+    this.bookingDetails = `${sport} at ${venueName} on ${formattedDate} from ${startTime} to ${endTime}`;
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}/${month}/${year.slice(2)}`;
+  }
 
   goToHome() {
     this.router.navigate(['/vision-badminton/Home']);

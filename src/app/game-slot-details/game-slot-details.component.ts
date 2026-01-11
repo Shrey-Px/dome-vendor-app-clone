@@ -755,6 +755,13 @@ export class GameSlotDetailsComponent {
   }
 
   getPaymentStatus(booking: any): string {
+    const bookingId = booking?.bookingId;
+    if (bookingId) {
+      const stored = localStorage.getItem(`payment_status_${bookingId}`);
+      if (stored === 'Completed') {
+        return 'Completed';
+      }
+    }
     const details = booking?.booking_details;
     if (details?.paymentStatus === 'Completed') {
       return 'Completed';
@@ -767,6 +774,7 @@ export class GameSlotDetailsComponent {
 
   markPaymentReceived(booking: any) {
     if (!booking?.bookingId) return;
+    localStorage.setItem(`payment_status_${booking.bookingId}`, 'Completed');
     booking.booking_details.paymentStatus = 'Completed';
     this.domeService.showSuccess('Payment status updated');
   }

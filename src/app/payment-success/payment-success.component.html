@@ -16,7 +16,7 @@
         <span>Thank you for your booking!</span>
         <div *ngIf="bookingSummary" class="booking-details-box">
             <div class="booking-info-line"><span class="label">Sport:</span> {{ bookingSummary.sport }}</div>
-            <div class="booking-info-line"><span class="label">Venue:</span> {{ bookingSummary.venueName }}</div>
+            <div class="booking-info-line"><span class="label">Facility:</span> Vision Badminton</div>
             <div class="booking-info-line" *ngIf="bookingSummary.court"><span class="label">Court:</span> {{ bookingSummary.court }}</div>
             <div class="booking-info-line"><span class="label">Date:</span> {{ formatDate(bookingSummary.bookingDate) }}</div>
             <div class="booking-info-line"><span class="label">Time:</span> {{ bookingSummary.startTime }} to {{ bookingSummary.endTime }}</div>

@@ -292,14 +292,15 @@ export class GameSlotDetailsComponent {
       this.filteredBookings = this.bookings;
       return;
     }
-    const multiSportCourts = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+    const multiSportCourtNumbers = ['19', '20', '21', '22'];
     this.filteredBookings = this.bookings?.filter(booking => {
       if (this.toDateOnlyString(booking?.booking_details?.startTime) !== this.bookingsDate) {
         return false;
       }
       const bookingGameName = booking?.booking_details?.gameName;
-      const courtName = booking?.booking_details?.courtName || '';
-      const isMultiSportCourt = multiSportCourts.some(c => courtName.includes(c.replace('Court ', '')));
+      const courtLabel = booking?.booking_details?.courtName || booking?.booking_details?.fieldName || '';
+      const courtNumber = courtLabel.replace(/\D/g, '');
+      const isMultiSportCourt = multiSportCourtNumbers.includes(courtNumber);
       if (isMultiSportCourt) {
         return this.game_name === 'Badminton';
       }
@@ -329,14 +330,15 @@ export class GameSlotDetailsComponent {
     }
     const targetMonth = this.selectedDate.getMonth();
     const targetYear = this.selectedDate.getFullYear();
-    const multiSportCourts = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+    const multiSportCourtNumbers = ['19', '20', '21', '22'];
     this.monthBookings = this.bookings.filter((booking: any) => {
       const bookingDetails = booking?.booking_details;
       if (!bookingDetails) {
         return false;
       }
-      const courtName = bookingDetails?.courtName || '';
-      const isMultiSportCourt = multiSportCourts.some(c => courtName.includes(c.replace('Court ', '')));
+      const courtLabel = bookingDetails?.courtName || bookingDetails?.fieldName || '';
+      const courtNumber = courtLabel.replace(/\D/g, '');
+      const isMultiSportCourt = multiSportCourtNumbers.includes(courtNumber);
       if (isMultiSportCourt) {
         if (this.game_name !== 'Badminton') return false;
       } else {

@@ -62,6 +62,14 @@ Implementation files:
 - After initial hour, additional 30-minute slots can be added/removed individually from ends of that booking
 - Slots can only be removed from the beginning or end of each booking group
 
+### Consolidated Booking Display
+- Multi-slot bookings (60-180 mins) display as a single booking entry in the UI
+- Bookings are grouped by booking ID + court to show complete time ranges
+- A 2-hour booking shows as one card with "6:00 PM - 8:00 PM" instead of four 30-min entries
+- Multi-court bookings (same booking ID across different courts) show as separate entries per court
+- Total amount is calculated as the sum of all consolidated slot prices
+- "Today's Bookings" and "This Month's Bookings" counts use consolidated booking numbers
+
 ### Payment Status Tracking
 - Bookings display a "Payment" field in Update Booking view
 - Mobile/user app bookings show "Completed" payment status
@@ -84,6 +92,8 @@ Implementation files:
 - Uses SheetJS (xlsx) and file-saver libraries
 
 ## Recent Changes
+- 2026-01-12: Added consolidated booking display - multi-slot bookings now show as single entries in Update Booking view
+- 2026-01-12: Fixed booking consolidation for Excel export to merge consecutive time slots
 - 2026-01-12: Added export bookings to Excel feature with list and calendar format sheets
 - 2026-01-12: Added payment status tracking with "Payment received" button for vendor bookings
 - 2026-01-12: Changed vendor booking success message from "Payment Successful" to "Booking Successful"

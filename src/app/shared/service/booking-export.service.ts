@@ -44,27 +44,28 @@ export class BookingExportService {
       'Payment Status'
     ];
 
-    const consolidatedBookings = this.consolidateBookingsForList(bookings);
-    
-    const data = consolidatedBookings.map(booking => {
-      const startTime = this.formatTime(booking.startTime);
-      const endTime = this.formatTime(booking.endTime);
+    const data = bookings.map(booking => {
+      const details = booking.booking_details || {};
+      const paymentStatus = this.getPaymentStatusForExport(booking);
+      
+      const startTime = this.formatTime(details.startTime);
+      const endTime = this.formatTime(details.endTime);
       const timeRange = startTime && endTime ? `${startTime} - ${endTime}` : '';
       
-      const checkInDate = this.formatDate(booking.startTime || booking.bookingDate);
-      const bookingCreatedDate = this.formatDate(booking.bookingDate || booking.startTime);
+      const checkInDate = this.formatDate(details.startTime || details.bookingDate);
+      const bookingCreatedDate = this.formatDate(details.bookingDate || details.startTime);
       
       return [
         booking.bookingId || '',
         bookingCreatedDate,
         checkInDate,
         timeRange,
-        booking.court || '',
-        booking.gameName || '',
-        booking.customerName || '',
-        booking.customerPhone || '',
-        booking.bookingStatus || '',
-        booking.paymentStatus
+        details.fieldName || details.courtNumber || '',
+        details.gameName || '',
+        details.customerName || '',
+        details.customerPhone || '',
+        details.bookingStatus || '',
+        paymentStatus
       ];
     });
 
@@ -114,20 +115,19 @@ export class BookingExportService {
 
     const courtNames = courts.map((c: any) => c.field_name || c.fieldName || `Court ${c}`);
     
-    const consolidatedBookings = this.consolidateBookings(bookings);
-    
     const bookingsByDateAndCourt: { [key: string]: { [court: string]: string[] } } = {};
     
-    consolidatedBookings.forEach(booking => {
-      const startTime = booking.startTime;
+    bookings.forEach(booking => {
+      const details = booking.booking_details || {};
+      const startTime = details.startTime;
       if (!startTime) return;
       
       const bookingDate = new Date(startTime);
       if (bookingDate.getMonth() + 1 !== month || bookingDate.getFullYear() !== year) return;
       
       const dayOfMonth = bookingDate.getDate();
-      const court = booking.court;
-      const timeStr = this.formatTimeRange(booking.startTime, booking.endTime);
+      const court = details.fieldName || details.courtNumber || '';
+      const timeStr = this.formatTimeRange(details.startTime, details.endTime);
       
       if (!bookingsByDateAndCourt[dayOfMonth]) {
         bookingsByDateAndCourt[dayOfMonth] = {};
@@ -175,126 +175,6 @@ export class BookingExportService {
     ws['!rows'] = rowHeights;
 
     return ws;
-  }
-
-  private consolidateBookingsForList(bookings: any[]): any[] {
-    const groupedByIdAndCourt: { [key: string]: any[] } = {};
-    
-    bookings.forEach(booking => {
-      const details = booking.booking_details || {};
-      const bookingId = booking.bookingId || '';
-      const court = details.fieldName || details.courtNumber || '';
-      const key = `${bookingId}|${court}`;
-      
-      if (!groupedByIdAndCourt[key]) {
-        groupedByIdAndCourt[key] = [];
-      }
-      groupedByIdAndCourt[key].push({
-        booking,
-        startTime: new Date(details.startTime).getTime(),
-        endTime: new Date(details.endTime).getTime()
-      });
-    });
-    
-    const consolidatedList: any[] = [];
-    
-    Object.keys(groupedByIdAndCourt).forEach(key => {
-      const slots = groupedByIdAndCourt[key];
-      
-      slots.sort((a: any, b: any) => a.startTime - b.startTime);
-      
-      const firstBooking = slots[0].booking;
-      const details = firstBooking.booking_details || {};
-      
-      let earliestStart = slots[0].startTime;
-      let latestEnd = slots[0].endTime;
-      
-      slots.forEach((slot: any) => {
-        if (slot.startTime < earliestStart) earliestStart = slot.startTime;
-        if (slot.endTime > latestEnd) latestEnd = slot.endTime;
-      });
-      
-      consolidatedList.push({
-        bookingId: firstBooking.bookingId,
-        court: details.fieldName || details.courtNumber || '',
-        startTime: new Date(earliestStart).toISOString(),
-        endTime: new Date(latestEnd).toISOString(),
-        bookingDate: details.bookingDate,
-        gameName: details.gameName || '',
-        customerName: details.customerName || '',
-        customerPhone: details.customerPhone || '',
-        bookingStatus: details.bookingStatus || '',
-        paymentStatus: this.getPaymentStatusForExport(firstBooking)
-      });
-    });
-    
-    return consolidatedList;
-  }
-
-  private consolidateBookings(bookings: any[]): { bookingId: string; court: string; startTime: string; endTime: string }[] {
-    const groupedByIdAndCourt: { [key: string]: any[] } = {};
-    
-    bookings.forEach(booking => {
-      const details = booking.booking_details || {};
-      const bookingId = booking.bookingId || '';
-      const court = details.fieldName || details.courtNumber || '';
-      const key = `${bookingId}|${court}`;
-      
-      if (!groupedByIdAndCourt[key]) {
-        groupedByIdAndCourt[key] = [];
-      }
-      groupedByIdAndCourt[key].push({
-        bookingId,
-        court,
-        startTime: details.startTime,
-        endTime: details.endTime
-      });
-    });
-    
-    const consolidatedList: { bookingId: string; court: string; startTime: string; endTime: string }[] = [];
-    
-    Object.keys(groupedByIdAndCourt).forEach(key => {
-      const slots = groupedByIdAndCourt[key];
-      
-      slots.sort((a: any, b: any) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-      
-      let currentGroup: { bookingId: string; court: string; startTime: string; endTime: string } | null = null;
-      
-      slots.forEach((slot: any) => {
-        if (!currentGroup) {
-          currentGroup = {
-            bookingId: slot.bookingId,
-            court: slot.court,
-            startTime: slot.startTime,
-            endTime: slot.endTime
-          };
-        } else {
-          const currentEnd = new Date(currentGroup.endTime).getTime();
-          const slotStart = new Date(slot.startTime).getTime();
-          
-          if (slotStart <= currentEnd) {
-            const slotEnd = new Date(slot.endTime).getTime();
-            if (slotEnd > currentEnd) {
-              currentGroup.endTime = slot.endTime;
-            }
-          } else {
-            consolidatedList.push(currentGroup);
-            currentGroup = {
-              bookingId: slot.bookingId,
-              court: slot.court,
-              startTime: slot.startTime,
-              endTime: slot.endTime
-            };
-          }
-        }
-      });
-      
-      if (currentGroup) {
-        consolidatedList.push(currentGroup);
-      }
-    });
-    
-    return consolidatedList;
   }
 
   private formatDate(dateStr: string): string {

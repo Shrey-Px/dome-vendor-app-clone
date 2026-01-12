@@ -289,81 +289,15 @@ export class GameSlotDetailsComponent {
 
   applyDateFilterForBookings() {
     if (!this.selectedDate) {
-      this.filteredBookings = this.consolidateBookingsForDisplay(this.bookings);
+      this.filteredBookings = this.bookings;
       return;
     }
-    const dateFiltered = this.bookings?.filter((booking: any) =>
+    this.filteredBookings = this.bookings?.filter(booking =>
       this.toDateOnlyString(booking?.booking_details?.startTime) === this.bookingsDate &&
       booking?.booking_details?.gameName === this.game_name
-    ) || [];
-    this.filteredBookings = this.consolidateBookingsForDisplay(dateFiltered);
+    );
     this.todayBookings = (this.filteredBookings.filter((booking: any) =>
       booking.booking_details.bookingStatus === 'Booked')).length;
-  }
-
-  consolidateBookingsForDisplay(bookings: any[]): any[] {
-    if (!bookings || bookings.length === 0) return [];
-    
-    const groupedByIdAndCourt: { [key: string]: any[] } = {};
-    
-    bookings.forEach((booking: any) => {
-      const details = booking.booking_details || {};
-      const bookingId = booking.bookingId || '';
-      const court = details.fieldName || details.courtNumber || '';
-      const key = `${bookingId}|${court}`;
-      
-      if (!groupedByIdAndCourt[key]) {
-        groupedByIdAndCourt[key] = [];
-      }
-      groupedByIdAndCourt[key].push({
-        booking,
-        startTime: new Date(details.startTime).getTime(),
-        endTime: new Date(details.endTime).getTime()
-      });
-    });
-    
-    const consolidatedList: any[] = [];
-    
-    Object.keys(groupedByIdAndCourt).forEach(key => {
-      const slots = groupedByIdAndCourt[key];
-      
-      slots.sort((a: any, b: any) => a.startTime - b.startTime);
-      
-      const firstBooking = slots[0].booking;
-      const originalDetails = firstBooking.booking_details || {};
-      
-      let earliestStart = slots[0].startTime;
-      let latestEnd = slots[0].endTime;
-      let totalPrice = 0;
-      
-      slots.forEach((slot: any) => {
-        if (slot.startTime < earliestStart) earliestStart = slot.startTime;
-        if (slot.endTime > latestEnd) latestEnd = slot.endTime;
-        totalPrice += parseFloat(slot.booking.booking_details?.totalPrice || 0);
-      });
-      
-      const consolidatedBooking = {
-        ...firstBooking,
-        booking_details: {
-          ...originalDetails,
-          startTime: new Date(earliestStart).toISOString(),
-          endTime: new Date(latestEnd).toISOString(),
-          totalPrice: totalPrice,
-          slotCount: slots.length
-        }
-      };
-      
-      consolidatedList.push(consolidatedBooking);
-    });
-    
-    consolidatedList.sort((a: any, b: any) => {
-      const courtA = a.booking_details?.fieldName || '';
-      const courtB = b.booking_details?.fieldName || '';
-      if (courtA !== courtB) return courtA.localeCompare(courtB);
-      return new Date(a.booking_details?.startTime).getTime() - new Date(b.booking_details?.startTime).getTime();
-    });
-    
-    return consolidatedList;
   }
 
   toDateOnlyString(date: any): string {
@@ -386,7 +320,7 @@ export class GameSlotDetailsComponent {
     }
     const targetMonth = this.selectedDate.getMonth();
     const targetYear = this.selectedDate.getFullYear();
-    const monthFiltered = this.bookings.filter((booking: any) => {
+    this.monthBookings = this.bookings.filter((booking: any) => {
       const bookingDetails = booking?.booking_details;
       if (!bookingDetails || bookingDetails?.gameName !== this.game_name) {
         return false;
@@ -396,9 +330,7 @@ export class GameSlotDetailsComponent {
       }
       const bookingDate = new Date(bookingDetails.startTime);
       return bookingDate.getMonth() === targetMonth && bookingDate.getFullYear() === targetYear;
-    });
-    const consolidatedMonthBookings = this.consolidateBookingsForDisplay(monthFiltered);
-    this.monthBookings = consolidatedMonthBookings.length;
+    }).length;
   }
 
   bookSlot(courtName: any, timeSlot: any) {

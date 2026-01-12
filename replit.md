@@ -97,6 +97,9 @@ Implementation files:
 - Uses SheetJS (xlsx) and file-saver libraries
 
 ## Recent Changes
+- 2026-01-12: Updated booking success page to show Sport, Venue, Court, Date, Time on separate lines
+- 2026-01-12: Fixed booking details page to show combined time range for single-court consecutive slots
+- 2026-01-12: Fixed multi-sport court bookings (19-22) to always show in Badminton view regardless of sport played
 - 2026-01-12: Fixed booking consolidation - consecutive slots on same court now create ONE booking with single ID
 - 2026-01-12: Added row height formatting to Excel export (25pt for List, 40pt for Calendar)
 - 2026-01-12: Added export bookings to Excel feature with list and calendar format sheets

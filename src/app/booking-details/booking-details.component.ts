@@ -93,8 +93,20 @@ export class BookingDetailsComponent {
     } else if (this.cartSlots.length > 1) {
       const uniqueCourts = [...new Set(this.cartSlots.map(slot => slot.fieldName))];
       this.detailsSummary.court = uniqueCourts.join(', ');
-      this.detailsSummary.duration = 'Multiple durations';
-      this.detailsSummary.dateTime = 'Multiple time slots';
+      if (uniqueCourts.length === 1) {
+        const sortedSlots = [...this.cartSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+        const firstSlot = sortedSlots[0];
+        const lastSlot = sortedSlots[sortedSlots.length - 1];
+        const totalDuration = this.cartSlots.reduce((sum, slot) => sum + slot.durationMinutes, 0);
+        const startTimeDisplay = this.formatTo12Hour(firstSlot.startTime);
+        const endTime = this.gameEndTime(lastSlot.startTime, lastSlot.durationMinutes);
+        const endTimeDisplay = this.formatTo12Hour(endTime);
+        this.detailsSummary.dateTime = `${startTimeDisplay} - ${endTimeDisplay}`;
+        this.detailsSummary.duration = `${totalDuration} Mins`;
+      } else {
+        this.detailsSummary.duration = 'Multiple durations';
+        this.detailsSummary.dateTime = 'Multiple time slots';
+      }
     } else {
       this.detailsSummary.court = (this.slotBookingFormData?.courtValue)?.toString();
       this.detailsSummary.duration = `${this.slotBookingFormData?.durationValue} Mins`;
@@ -493,6 +505,7 @@ export class BookingDetailsComponent {
     const venueName = this.completeVenueDetails?.venueDetails?.venueName || 'the venue';
     const sport = this.detailsSummary.sport || this.slotBookingFormData?.gameName || 'Badminton';
     const bookingDate = this.slotBookingFormData?.slotDateValue;
+    const court = this.detailsSummary.court || '';
     const totalDurationMins = this.cartSlots.reduce((sum, slot) => sum + slot.durationMinutes, 0);
     let startTimeStr = '';
     let endTimeStr = '';
@@ -500,13 +513,14 @@ export class BookingDetailsComponent {
       const sortedSlots = [...this.cartSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
       const firstSlot = sortedSlots[0];
       const lastSlot = sortedSlots[sortedSlots.length - 1];
-      startTimeStr = this.formatTimeDisplay(firstSlot.startTime);
+      startTimeStr = this.formatTo12Hour(firstSlot.startTime);
       const lastEndTime = this.gameEndTime(lastSlot.startTime, lastSlot.durationMinutes);
-      endTimeStr = this.formatTimeDisplay(lastEndTime);
+      endTimeStr = this.formatTo12Hour(lastEndTime);
     }
     return {
       sport,
       venueName,
+      court,
       bookingDate,
       startTime: startTimeStr,
       endTime: endTimeStr,
@@ -519,6 +533,15 @@ export class BookingDetailsComponent {
     const date = new Date();
     date.setHours(hours, minutes, 0, 0);
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '.');
+  }
+
+  formatTo12Hour(time24: string): string {
+    const date = new Date(`9999-01-01T${time24}`);
+    return date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
   }
 
   completeUpdate() {

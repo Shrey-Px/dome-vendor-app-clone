@@ -22,7 +22,6 @@ import { trigger, transition, style, animate, keyframes } from '@angular/animati
 export class PaymentSuccessComponent {
 
   amount: any;
-  bookingDetails = "";
   bookingSummary: any = null;
 
   constructor(private router: Router) {
@@ -30,18 +29,10 @@ export class PaymentSuccessComponent {
     const state = navigation?.extras.state as any;
     if (state?.bookingSummary) {
       this.bookingSummary = state.bookingSummary;
-      this.buildBookingDetailsMessage();
     }
   }
 
   ngOnInit(): void { }
-
-  buildBookingDetailsMessage() {
-    if (!this.bookingSummary) return;
-    const { sport, venueName, bookingDate, startTime, endTime } = this.bookingSummary;
-    const formattedDate = this.formatDate(bookingDate);
-    this.bookingDetails = `${sport} at ${venueName} on ${formattedDate} from ${startTime} to ${endTime}`;
-  }
 
   formatDate(dateStr: string): string {
     if (!dateStr) return '';

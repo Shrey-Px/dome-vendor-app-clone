@@ -292,10 +292,19 @@ export class GameSlotDetailsComponent {
       this.filteredBookings = this.bookings;
       return;
     }
-    this.filteredBookings = this.bookings?.filter(booking =>
-      this.toDateOnlyString(booking?.booking_details?.startTime) === this.bookingsDate &&
-      booking?.booking_details?.gameName === this.game_name
-    );
+    const multiSportCourts = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+    this.filteredBookings = this.bookings?.filter(booking => {
+      if (this.toDateOnlyString(booking?.booking_details?.startTime) !== this.bookingsDate) {
+        return false;
+      }
+      const bookingGameName = booking?.booking_details?.gameName;
+      const courtName = booking?.booking_details?.courtName || '';
+      const isMultiSportCourt = multiSportCourts.some(c => courtName.includes(c.replace('Court ', '')));
+      if (isMultiSportCourt) {
+        return this.game_name === 'Badminton';
+      }
+      return bookingGameName === this.game_name;
+    });
     this.todayBookings = (this.filteredBookings.filter((booking: any) =>
       booking.booking_details.bookingStatus === 'Booked')).length;
   }
@@ -320,10 +329,18 @@ export class GameSlotDetailsComponent {
     }
     const targetMonth = this.selectedDate.getMonth();
     const targetYear = this.selectedDate.getFullYear();
+    const multiSportCourts = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
     this.monthBookings = this.bookings.filter((booking: any) => {
       const bookingDetails = booking?.booking_details;
-      if (!bookingDetails || bookingDetails?.gameName !== this.game_name) {
+      if (!bookingDetails) {
         return false;
+      }
+      const courtName = bookingDetails?.courtName || '';
+      const isMultiSportCourt = multiSportCourts.some(c => courtName.includes(c.replace('Court ', '')));
+      if (isMultiSportCourt) {
+        if (this.game_name !== 'Badminton') return false;
+      } else {
+        if (bookingDetails?.gameName !== this.game_name) return false;
       }
       if (bookingDetails?.bookingStatus !== 'Booked') {
         return false;

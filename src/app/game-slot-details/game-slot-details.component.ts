@@ -821,7 +821,7 @@ export class GameSlotDetailsComponent {
     if (details?.paymentStatus === 'Completed') {
       return 'Completed';
     }
-    if (details?.isBookedByVendor === true || details?.source === 'web') {
+    if (details?.isBookedByVendor === true) {
       return details?.paymentStatus || 'Pending';
     }
     return 'Completed';

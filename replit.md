@@ -77,8 +77,8 @@ Implementation:
 
 ### Payment Status Tracking
 - Bookings display a "Payment" field in Update Booking view
-- Mobile/user app bookings show "Completed" payment status
-- Vendor dashboard bookings show "Pending" payment status by default
+- User web app bookings (where payment is made online) show "Completed" payment status
+- Vendor dashboard bookings (`isBookedByVendor === true`) show "Pending" payment status by default
 - "Payment received" button (grey) appears for pending vendor bookings
 - Clicking the button updates payment status from "Pending" to "Completed"
 - Payment status persists in browser localStorage (same device/browser only)

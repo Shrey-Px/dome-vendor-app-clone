@@ -89,12 +89,36 @@ export class GameSlotDetailsComponent {
 
   getBookingsDetails(venueId: any) {
     this.ngxLoader.start();
+    const multiSportCourtNumbers = ['19', '20', '21', '22'];
+    
     this.domeService.getBookingDetails(venueId, this.bookingsDate, this.game_name).subscribe((details) => {
       this.courts = details?.fieldData;
-      this.todayBookings = this.courts.reduce((sum, court) => sum + court.fieldTimings?.Booked.length, 0);
-      this.statusData = this.getSlotsWithCourtsStatus(this.courts);
+      
+      if (this.game_name === 'Badminton') {
+        this.domeService.getBookingDetails(venueId, this.bookingsDate, 'Pickleball').subscribe((pickleballDetails) => {
+          const pickleballCourts = pickleballDetails?.fieldData || [];
+          pickleballCourts.forEach((pCourt: any) => {
+            const courtNumber = (pCourt.fieldName || '').replace(/\D/g, '');
+            if (multiSportCourtNumbers.includes(courtNumber)) {
+              const matchingCourt = this.courts.find((c: any) => c.fieldName === pCourt.fieldName);
+              if (matchingCourt && pCourt.fieldTimings?.Booked?.length > 0) {
+                matchingCourt.fieldTimings.Booked = [
+                  ...(matchingCourt.fieldTimings.Booked || []),
+                  ...pCourt.fieldTimings.Booked
+                ];
+              }
+            }
+          });
+          this.todayBookings = this.courts.reduce((sum: number, court: any) => sum + (court.fieldTimings?.Booked?.length || 0), 0);
+          this.statusData = this.getSlotsWithCourtsStatus(this.courts);
+          this.ngxLoader.stop();
+        });
+      } else {
+        this.todayBookings = this.courts.reduce((sum: number, court: any) => sum + (court.fieldTimings?.Booked?.length || 0), 0);
+        this.statusData = this.getSlotsWithCourtsStatus(this.courts);
+        this.ngxLoader.stop();
+      }
     });
-    this.ngxLoader.stop();
   }
 
   get activePosition() {

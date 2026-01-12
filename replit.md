@@ -97,6 +97,8 @@ Implementation files:
 - Uses SheetJS (xlsx) and file-saver libraries
 
 ## Recent Changes
+- 2026-01-12: Fixed calendar view to block multi-sport court slots when booked for Pickleball (merges Pickleball bookings into Badminton view)
+- 2026-01-12: Fixed Update Booking to show actual sport name (Pickleball/Badminton) instead of current view name
 - 2026-01-12: Fixed multi-sport court filter to use fieldName fallback for proper booking categorization
 - 2026-01-12: Updated booking success page - expanded box, changed Venue to Facility: Vision Badminton
 - 2026-01-12: Updated booking success page to show Sport, Facility, Court, Date, Time on separate lines

@@ -202,7 +202,7 @@
                         getTime(booking?.booking_details?.endTime) }}</p>
                     <p><strong>Contact:</strong> {{booking.booking_details.customerPhone}}</p>
                     <p><strong>Court:</strong> {{ booking?.booking_details?.fieldName }}</p>
-                    <p><strong>Sport:</strong> {{ game_name }}</p>
+                    <p><strong>Sport:</strong> {{ booking?.booking_details?.gameName }}</p>
                     <p><strong>Amount:</strong> ${{ booking?.booking_details?.totalPrice }}</p>
                     <p class="payment-status-row">
                         <strong>Payment:</strong> 

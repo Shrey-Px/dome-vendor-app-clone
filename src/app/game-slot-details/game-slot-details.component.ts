@@ -95,29 +95,40 @@ export class GameSlotDetailsComponent {
       this.courts = details?.fieldData;
       
       if (this.game_name === 'Badminton') {
-        this.domeService.getBookingDetails(venueId, this.bookingsDate, 'Pickleball').subscribe((pickleballDetails) => {
-          const pickleballCourts = pickleballDetails?.fieldData || [];
-          pickleballCourts.forEach((pCourt: any) => {
-            const courtNumber = (pCourt.fieldName || '').replace(/\D/g, '');
-            if (multiSportCourtNumbers.includes(courtNumber)) {
-              const matchingCourt = this.courts.find((c: any) => c.fieldName === pCourt.fieldName);
-              if (matchingCourt && pCourt.fieldTimings?.Booked?.length > 0) {
-                matchingCourt.fieldTimings.Booked = [
-                  ...(matchingCourt.fieldTimings.Booked || []),
-                  ...pCourt.fieldTimings.Booked
-                ];
-              }
+        const pickleballBookingsOnMultiSport = this.bookings?.filter((booking: any) => {
+          const bd = booking?.booking_details;
+          if (!bd) return false;
+          const bookingDate = bd.startTime?.split('T')[0];
+          if (bookingDate !== this.bookingsDate) return false;
+          if (bd.gameName !== 'Pickleball') return false;
+          if (bd.bookingStatus !== 'Booked') return false;
+          const courtLabel = bd.courtName || bd.fieldName || '';
+          const courtNumber = courtLabel.replace(/\D/g, '');
+          return multiSportCourtNumbers.includes(courtNumber);
+        }) || [];
+        
+        pickleballBookingsOnMultiSport.forEach((booking: any) => {
+          const bd = booking.booking_details;
+          const courtLabel = bd.courtName || bd.fieldName || '';
+          const matchingCourt = this.courts.find((c: any) => c.fieldName === courtLabel);
+          if (matchingCourt) {
+            const bookingTimeRange = `${bd.startTime}-${bd.endTime}`;
+            if (!matchingCourt.fieldTimings) {
+              matchingCourt.fieldTimings = { Booked: [] };
             }
-          });
-          this.todayBookings = this.courts.reduce((sum: number, court: any) => sum + (court.fieldTimings?.Booked?.length || 0), 0);
-          this.statusData = this.getSlotsWithCourtsStatus(this.courts);
-          this.ngxLoader.stop();
+            if (!matchingCourt.fieldTimings.Booked) {
+              matchingCourt.fieldTimings.Booked = [];
+            }
+            if (!matchingCourt.fieldTimings.Booked.includes(bookingTimeRange)) {
+              matchingCourt.fieldTimings.Booked.push(bookingTimeRange);
+            }
+          }
         });
-      } else {
-        this.todayBookings = this.courts.reduce((sum: number, court: any) => sum + (court.fieldTimings?.Booked?.length || 0), 0);
-        this.statusData = this.getSlotsWithCourtsStatus(this.courts);
-        this.ngxLoader.stop();
       }
+      
+      this.todayBookings = this.courts.reduce((sum: number, court: any) => sum + (court.fieldTimings?.Booked?.length || 0), 0);
+      this.statusData = this.getSlotsWithCourtsStatus(this.courts);
+      this.ngxLoader.stop();
     });
   }
 

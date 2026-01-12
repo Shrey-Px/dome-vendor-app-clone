@@ -134,6 +134,75 @@ export class BookingDetailsComponent {
     return [];
   }
 
+  consolidateSlotsByCourt(): CartSlotSelection[] {
+    if (!this.cartSlots.length) return [];
+
+    const slotsByCourt: { [key: string]: CartSlotSelection[] } = {};
+    this.cartSlots.forEach(slot => {
+      if (!slotsByCourt[slot.fieldName]) {
+        slotsByCourt[slot.fieldName] = [];
+      }
+      slotsByCourt[slot.fieldName].push(slot);
+    });
+
+    const consolidatedSlots: CartSlotSelection[] = [];
+
+    Object.keys(slotsByCourt).forEach(courtName => {
+      const courtSlots = slotsByCourt[courtName];
+      courtSlots.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+      const bookingGroups: CartSlotSelection[][] = [];
+      let currentGroup: CartSlotSelection[] = [];
+
+      courtSlots.forEach((slot, index) => {
+        if (index === 0) {
+          currentGroup.push(slot);
+        } else {
+          const prevSlot = currentGroup[currentGroup.length - 1];
+          const prevEndTime = this.addMinutesToTime(prevSlot.startTime, prevSlot.durationMinutes);
+          
+          if (prevEndTime === slot.startTime && 
+              (prevSlot.selectedSport || '') === (slot.selectedSport || '')) {
+            currentGroup.push(slot);
+          } else {
+            bookingGroups.push([...currentGroup]);
+            currentGroup = [slot];
+          }
+        }
+      });
+      
+      if (currentGroup.length > 0) {
+        bookingGroups.push(currentGroup);
+      }
+
+      bookingGroups.forEach(group => {
+        const firstSlot = group[0];
+        const totalDuration = group.reduce((sum, s) => sum + s.durationMinutes, 0);
+        const endTime = this.addMinutesToTime(firstSlot.startTime, totalDuration);
+        
+        consolidatedSlots.push({
+          fieldName: firstSlot.fieldName,
+          startTime: firstSlot.startTime,
+          durationMinutes: totalDuration,
+          displayRange: this.buildSlotDisplay(firstSlot.startTime, totalDuration),
+          selectedSport: firstSlot.selectedSport
+        });
+      });
+    });
+
+    return consolidatedSlots;
+  }
+
+  addMinutesToTime(time: string, minutes: number): string {
+    const [hours, mins, secs] = time.split(':').map(Number);
+    const date = new Date(2000, 0, 1, hours, mins, secs || 0);
+    date.setMinutes(date.getMinutes() + minutes);
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    const ss = String(date.getSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
   buildSlotDisplay(startTime: string, duration: number): string {
     if (!startTime || !duration) {
       return '';
@@ -285,18 +354,15 @@ export class BookingDetailsComponent {
     this.ngxLoader.start();
     let bookingIds: any = [];
     if (this.userDetailsForm.valid) {
-      if (!this.cartSlotPricing.length) {
-        this.recalculateCartTotals();
-      }
-      const createBookingPayloads = this.cartSlots.map((slot, index) => {
+      const consolidatedSlots = this.consolidateSlotsByCourt();
+      
+      const createBookingPayloads = consolidatedSlots.map((slot) => {
         const slotSport = slot.selectedSport || this.slotBookingFormData?.gameName;
         const sportGameDetails = this.getGameDetailsBySport(slotSport);
-        const pricing = this.cartSlotPricing[index] || this.calculateSlotPricing(slot.startTime, slot.durationMinutes, sportGameDetails);
+        const pricing = this.calculateSlotPricing(slot.startTime, slot.durationMinutes, sportGameDetails);
         const slotCost = pricing.courtCost;
         const slotConvenienceFee = slotCost / 100;
         const slotSubtotal = slotCost + slotConvenienceFee;
-        // const slotTax = slotSubtotal * 13 / 100;
-        // const slotTotal = slotSubtotal + slotTax;
         const slotTax = 0;
         const slotTotal = slotSubtotal;
         return {

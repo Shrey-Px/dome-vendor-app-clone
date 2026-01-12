@@ -62,6 +62,19 @@ Implementation files:
 - After initial hour, additional 30-minute slots can be added/removed individually from ends of that booking
 - Slots can only be removed from the beginning or end of each booking group
 
+### Consolidated Booking Creation
+When creating bookings from the Calendar view:
+- **Single Court**: Consecutive slots on the same court are consolidated into ONE booking with one booking ID
+  - Applies to bookings of 60, 90, 120, 150, or 180 minutes
+  - Combined duration and pricing calculated from all selected slots
+- **Multi-Court Bookings**: Each court gets its own separate booking with:
+  - Separate booking ID per court
+  - Proportional pricing based on each court's duration
+- **Non-consecutive slots**: Treated as separate bookings even on the same court
+
+Implementation:
+- `src/app/booking-details/booking-details.component.ts` - Contains `consolidateSlotsByCourt()` method
+
 ### Payment Status Tracking
 - Bookings display a "Payment" field in Update Booking view
 - Mobile/user app bookings show "Completed" payment status
@@ -84,6 +97,8 @@ Implementation files:
 - Uses SheetJS (xlsx) and file-saver libraries
 
 ## Recent Changes
+- 2026-01-12: Fixed booking consolidation - consecutive slots on same court now create ONE booking with single ID
+- 2026-01-12: Added row height formatting to Excel export (25pt for List, 40pt for Calendar)
 - 2026-01-12: Added export bookings to Excel feature with list and calendar format sheets
 - 2026-01-12: Added payment status tracking with "Payment received" button for vendor bookings
 - 2026-01-12: Changed vendor booking success message from "Payment Successful" to "Booking Successful"

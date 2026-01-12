@@ -96,6 +96,12 @@ export class BookingExportService {
       { wch: 12 }
     ];
 
+    const rowHeights: XLSX.RowInfo[] = [];
+    for (let i = 0; i <= data.length; i++) {
+      rowHeights.push({ hpt: 25 });
+    }
+    ws['!rows'] = rowHeights;
+
     return ws;
   }
 
@@ -161,6 +167,12 @@ export class BookingExportService {
     const colWidths = [{ wch: 10 }];
     courtNames.forEach(() => colWidths.push({ wch: 18 }));
     ws['!cols'] = colWidths;
+
+    const rowHeights: XLSX.RowInfo[] = [];
+    for (let i = 0; i < sheetData.length; i++) {
+      rowHeights.push({ hpt: 40 });
+    }
+    ws['!rows'] = rowHeights;
 
     return ws;
   }

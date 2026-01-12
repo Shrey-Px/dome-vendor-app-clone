@@ -7,7 +7,7 @@ import { saveAs } from 'file-saver';
 })
 export class BookingExportService {
 
-  exportBookingsToExcel(bookings: any[], month: number, year: number): void {
+  exportBookingsToExcel(bookings: any[], month: number, year: number, courts: any[]): void {
     if (!bookings || bookings.length === 0) {
       return;
     }
@@ -22,7 +22,7 @@ export class BookingExportService {
     const listSheet = this.createListSheet(bookings);
     XLSX.utils.book_append_sheet(workbook, listSheet, 'Booking List');
 
-    const calendarSheet = this.createCalendarSheet(bookings, month, year);
+    const calendarSheet = this.createCalendarSheet(bookings, month, year, courts);
     XLSX.utils.book_append_sheet(workbook, calendarSheet, 'Calendar View');
 
     const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
@@ -33,153 +33,134 @@ export class BookingExportService {
   private createListSheet(bookings: any[]): XLSX.WorkSheet {
     const headers = [
       'Booking ID',
-      'Date',
-      'Day',
-      'Start Time',
-      'End Time',
+      'Booking Date',
+      'Check-in Date',
+      'Time',
       'Court',
       'Sport',
       'Customer Name',
       'Contact',
       'Booking Status',
-      'Payment Status',
-      'Duration (hrs)',
-      'Total Price'
+      'Payment Status'
     ];
 
     const data = bookings.map(booking => {
       const details = booking.booking_details || {};
-      const bookingDate = new Date(details.bookingDate || booking.bookingDate);
-      const dayName = bookingDate.toLocaleDateString('en-US', { weekday: 'long' });
-      
       const paymentStatus = this.getPaymentStatusForExport(booking);
+      
+      const startTime = this.formatTime(details.startTime);
+      const endTime = this.formatTime(details.endTime);
+      const timeRange = startTime && endTime ? `${startTime} - ${endTime}` : '';
+      
+      const checkInDate = this.formatDate(details.startTime || details.bookingDate);
+      const bookingCreatedDate = this.formatDate(details.bookingDate || details.startTime);
       
       return [
         booking.bookingId || '',
-        this.formatDate(details.bookingDate || booking.bookingDate),
-        dayName,
-        details.startTime || '',
-        details.endTime || '',
+        bookingCreatedDate,
+        checkInDate,
+        timeRange,
         details.fieldName || details.courtNumber || '',
         details.gameName || '',
-        details.userName || '',
-        details.userContact || details.userMobile || '',
+        details.customerName || '',
+        details.customerPhone || '',
         details.bookingStatus || '',
-        paymentStatus,
-        details.totalDuration ? (details.totalDuration / 60).toFixed(1) : '',
-        details.totalAmount || details.payableAmount || ''
+        paymentStatus
       ];
     });
 
     data.sort((a, b) => {
-      const dateA = new Date(a[1]).getTime();
-      const dateB = new Date(b[1]).getTime();
+      const dateA = this.parseDateString(String(a[2]));
+      const dateB = this.parseDateString(String(b[2]));
       if (dateA !== dateB) return dateA - dateB;
-      const courtA = String(a[5]);
-      const courtB = String(b[5]);
+      const courtA = String(a[4]);
+      const courtB = String(b[4]);
       if (courtA !== courtB) return courtA.localeCompare(courtB);
       return String(a[3]).localeCompare(String(b[3]));
     });
 
     const sheetData = [headers, ...data];
-    
-    const totalHours = data.reduce((sum, row) => {
-      const val = parseFloat(String(row[11]));
-      return sum + (isNaN(val) ? 0 : val);
-    }, 0);
-    const totalRevenue = data.reduce((sum, row) => {
-      const val = parseFloat(String(row[12]));
-      return sum + (isNaN(val) ? 0 : val);
-    }, 0);
-    
-    sheetData.push([]);
-    sheetData.push(['', '', '', '', '', '', '', '', '', 'TOTALS:', '', totalHours.toFixed(1), totalRevenue.toFixed(2)]);
 
-    return XLSX.utils.aoa_to_sheet(sheetData);
+    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+    
+    ws['!cols'] = [
+      { wch: 15 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 22 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 12 },
+      { wch: 12 }
+    ];
+
+    return ws;
   }
 
-  private createCalendarSheet(bookings: any[], month: number, year: number): XLSX.WorkSheet {
-    const firstDay = new Date(year, month - 1, 1);
+  private createCalendarSheet(bookings: any[], month: number, year: number, courts: any[]): XLSX.WorkSheet {
     const lastDay = new Date(year, month, 0);
     const daysInMonth = lastDay.getDate();
     
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
                         'July', 'August', 'September', 'October', 'November', 'December'];
+    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-    const bookingsByDate: { [key: string]: any[] } = {};
+    const courtNames = courts.map((c: any) => c.field_name || c.fieldName || `Court ${c}`);
+    
+    const bookingsByDateAndCourt: { [key: string]: { [court: string]: string[] } } = {};
+    
     bookings.forEach(booking => {
       const details = booking.booking_details || {};
-      const dateStr = details.bookingDate || booking.bookingDate;
-      if (dateStr) {
-        const dateKey = this.formatDate(dateStr);
-        if (!bookingsByDate[dateKey]) {
-          bookingsByDate[dateKey] = [];
-        }
-        bookingsByDate[dateKey].push(booking);
+      const startTime = details.startTime;
+      if (!startTime) return;
+      
+      const bookingDate = new Date(startTime);
+      if (bookingDate.getMonth() + 1 !== month || bookingDate.getFullYear() !== year) return;
+      
+      const dayOfMonth = bookingDate.getDate();
+      const court = details.fieldName || details.courtNumber || '';
+      const timeStr = this.formatTimeRange(details.startTime, details.endTime);
+      
+      if (!bookingsByDateAndCourt[dayOfMonth]) {
+        bookingsByDateAndCourt[dayOfMonth] = {};
       }
+      if (!bookingsByDateAndCourt[dayOfMonth][court]) {
+        bookingsByDateAndCourt[dayOfMonth][court] = [];
+      }
+      bookingsByDateAndCourt[dayOfMonth][court].push(timeStr);
     });
 
     const sheetData: any[][] = [];
     
-    sheetData.push([`${monthNames[month - 1]} ${year}`]);
-    sheetData.push([]);
-    sheetData.push(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+    sheetData.push([`${monthNames[month - 1]} ${year}`, ...courtNames.map(() => '')]);
+    
+    const headerRow = ['', ...courtNames];
+    sheetData.push(headerRow);
 
-    let startDayOfWeek = firstDay.getDay();
-    startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
-
-    let currentDay = 1;
-    let weekRow: any[] = [];
-
-    for (let i = 0; i < startDayOfWeek; i++) {
-      weekRow.push('');
-    }
-
-    while (currentDay <= daysInMonth) {
-      const currentDate = new Date(year, month - 1, currentDay);
-      const dateKey = this.formatDate(currentDate.toISOString());
-      const dayBookings = bookingsByDate[dateKey] || [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      const currentDate = new Date(year, month - 1, day);
+      const dayName = dayNames[currentDate.getDay()];
+      const dateLabel = `${dayName} ${day}`;
       
-      let cellContent = `${currentDay}`;
+      const row: any[] = [dateLabel];
       
-      if (dayBookings.length > 0) {
-        const bookingLines = dayBookings.map(b => {
-          const d = b.booking_details || {};
-          const time = d.startTime || '';
-          const court = d.fieldName || d.courtNumber || '';
-          const sport = d.gameName || '';
-          return `${time} ${court} - ${sport}`;
-        }).slice(0, 5);
-        
-        cellContent = `${currentDay}\n${bookingLines.join('\n')}`;
-        if (dayBookings.length > 5) {
-          cellContent += `\n+${dayBookings.length - 5} more`;
-        }
-      }
+      courtNames.forEach((courtName: string) => {
+        const timesForCourt = bookingsByDateAndCourt[day]?.[courtName] || [];
+        timesForCourt.sort();
+        const cellContent = timesForCourt.join('\n');
+        row.push(cellContent);
+      });
       
-      weekRow.push(cellContent);
-      
-      if (weekRow.length === 7) {
-        sheetData.push(weekRow);
-        weekRow = [];
-      }
-      
-      currentDay++;
-    }
-
-    if (weekRow.length > 0) {
-      while (weekRow.length < 7) {
-        weekRow.push('');
-      }
-      sheetData.push(weekRow);
+      sheetData.push(row);
     }
 
     const ws = XLSX.utils.aoa_to_sheet(sheetData);
     
-    ws['!cols'] = [
-      { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 25 }, 
-      { wch: 25 }, { wch: 25 }, { wch: 25 }
-    ];
+    const colWidths = [{ wch: 10 }];
+    courtNames.forEach(() => colWidths.push({ wch: 18 }));
+    ws['!cols'] = colWidths;
 
     return ws;
   }
@@ -187,10 +168,40 @@ export class BookingExportService {
   private formatDate(dateStr: string): string {
     if (!dateStr) return '';
     const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return '';
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
+  }
+
+  private formatTime(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    }).toLowerCase();
+  }
+
+  private formatTimeRange(startStr: string, endStr: string): string {
+    const start = this.formatTime(startStr);
+    const end = this.formatTime(endStr);
+    if (start && end) {
+      return `${start}-${end}`;
+    }
+    return start || '';
+  }
+
+  private parseDateString(dateStr: string): number {
+    if (!dateStr) return 0;
+    const parts = dateStr.split('/');
+    if (parts.length === 3) {
+      return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0])).getTime();
+    }
+    return 0;
   }
 
   private getPaymentStatusForExport(booking: any): string {

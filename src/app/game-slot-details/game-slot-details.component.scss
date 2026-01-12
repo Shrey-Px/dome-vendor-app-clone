@@ -19,6 +19,26 @@
             flex-direction: column;
             justify-content: center;
             align-items: flex-start;
+            gap: 10px;
+
+            .export-btn {
+                font-family: 'Figtree', sans-serif;
+                background: #6B7280;
+                color: #fff;
+                border: none;
+                border-radius: 6px;
+                padding: 8px 16px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s ease, transform 0.2s ease;
+                align-self: flex-end;
+
+                &:hover {
+                    background: #4B5563;
+                    transform: translateY(-1px);
+                }
+            }
 
             .title {
                 color: #374151;
@@ -585,35 +605,9 @@
         gap: 20px;
 
         .bookings-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
             font-size: 20px;
             color: #2F4858;
             font-weight: 600;
-
-            .export-btn {
-                font-family: 'Figtree', sans-serif;
-                background: #6B7280;
-                color: #fff;
-                border: none;
-                border-radius: 6px;
-                padding: 8px 16px;
-                font-size: 14px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: background 0.2s ease, transform 0.2s ease;
-
-                &:hover:not(:disabled) {
-                    background: #4B5563;
-                    transform: translateY(-1px);
-                }
-
-                &:disabled {
-                    opacity: 0.5;
-                    cursor: not-allowed;
-                }
-            }
         }
 
         .grid-container {

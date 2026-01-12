@@ -797,7 +797,7 @@ export class GameSlotDetailsComponent {
       return;
     }
     
-    this.bookingExportService.exportBookingsToExcel(monthlyBookings, month, year);
+    this.bookingExportService.exportBookingsToExcel(monthlyBookings, month, year, this.allcourts);
     this.domeService.showSuccess('Bookings exported to Excel');
   }
 }

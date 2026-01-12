@@ -54,7 +54,9 @@
 
         </div>
         <div class="booking-type-switcher">
-            <!-- <div class="title"><span>Booking</span></div> -->
+            <button type="button" class="export-btn" (click)="exportMonthlyBookings()">
+                Export to Excel
+            </button>
             <div class="game-bookings-selection-control">
                 <button matRipple [matRippleColor]="'rgba(255,255,255,0.4)'" *ngFor="let type of bookingTypes"
                     [class.active]="type === selectedBookingType" (click)="clickBookingType(type)">
@@ -184,9 +186,6 @@
     <div class="all-bookings" *ngIf="selectedBookingType === 'Update'">
         <div class="bookings-header">
             <span>All Bookings</span>
-            <button type="button" class="export-btn" (click)="exportMonthlyBookings()" [disabled]="filteredBookings.length === 0">
-                Export to Excel
-            </button>
         </div>
         <div class="grid-container" *ngIf="filteredBookings.length > 0">
             <div class="booking-card" *ngFor="let booking of filteredBookings">

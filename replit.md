@@ -62,6 +62,12 @@ Implementation files:
 - After initial hour, additional 30-minute slots can be added/removed individually from ends of that booking
 - Slots can only be removed from the beginning or end of each booking group
 
+### Multi-Court Booking Constraints
+- When booking multiple courts, all courts must use the same time slot
+- Once a time slot is selected on the first court, only that same time slot range can be selected on other courts
+- When adding a new court, all anchor time slots are automatically selected if available
+- Booking details page shows unified time and duration for multi-court bookings with same time slots
+
 ### Consolidated Booking Creation
 When creating bookings from the Calendar view:
 - **Single Court**: Consecutive slots on the same court are consolidated into ONE booking with one booking ID

@@ -104,8 +104,35 @@ export class BookingDetailsComponent {
         this.detailsSummary.dateTime = `${startTimeDisplay} - ${endTimeDisplay}`;
         this.detailsSummary.duration = `${totalDuration} Mins`;
       } else {
-        this.detailsSummary.duration = 'Multiple durations';
-        this.detailsSummary.dateTime = 'Multiple time slots';
+        const slotsByCourt: { [key: string]: any[] } = {};
+        this.cartSlots.forEach(slot => {
+          if (!slotsByCourt[slot.fieldName]) slotsByCourt[slot.fieldName] = [];
+          slotsByCourt[slot.fieldName].push(slot);
+        });
+        const courtDurations = Object.values(slotsByCourt).map(slots => 
+          slots.reduce((sum, slot) => sum + slot.durationMinutes, 0)
+        );
+        const allSameDuration = courtDurations.every(d => d === courtDurations[0]);
+        const courtStartTimes = Object.values(slotsByCourt).map(slots => {
+          const sorted = [...slots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+          return sorted[0].startTime;
+        });
+        const allSameStartTime = courtStartTimes.every(t => t === courtStartTimes[0]);
+        if (allSameDuration && allSameStartTime) {
+          const firstCourtSlots = Object.values(slotsByCourt)[0];
+          const sortedSlots = [...firstCourtSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+          const firstSlot = sortedSlots[0];
+          const lastSlot = sortedSlots[sortedSlots.length - 1];
+          const totalDuration = courtDurations[0];
+          const startTimeDisplay = this.formatTo12Hour(firstSlot.startTime);
+          const endTime = this.gameEndTime(lastSlot.startTime, lastSlot.durationMinutes);
+          const endTimeDisplay = this.formatTo12Hour(endTime);
+          this.detailsSummary.dateTime = `${startTimeDisplay} - ${endTimeDisplay}`;
+          this.detailsSummary.duration = `${totalDuration} Mins`;
+        } else {
+          this.detailsSummary.duration = 'Multiple durations';
+          this.detailsSummary.dateTime = 'Multiple time slots';
+        }
       }
     } else {
       this.detailsSummary.court = (this.slotBookingFormData?.courtValue)?.toString();

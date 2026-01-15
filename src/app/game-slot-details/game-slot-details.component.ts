@@ -673,6 +673,42 @@ export class GameSlotDetailsComponent {
   }
 
   addSlotToSelection(slotData: any, court: any, selectedSport: string) {
+    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
+    const otherCourtsSlots = this.selectedSlots.filter(s => s.fieldName !== court.fieldName);
+    
+    if (courtSlots.length === 0 && otherCourtsSlots.length > 0) {
+      const anchorTimes = this.getAnchorTimeSlots();
+      let allAvailable = true;
+      for (const time of anchorTimes) {
+        const slotInfo = this.statusData.find((s: any) => s.startTime24 === time);
+        const courtStatus = slotInfo?.courts?.find((c: any) => c.fieldName === court.fieldName);
+        if (!courtStatus || courtStatus.status !== 'Available' || !this.isFutureTime(time)) {
+          allAvailable = false;
+          break;
+        }
+      }
+      if (!allAvailable) {
+        this.domeService.showWarning('Not all time slots are available on this court');
+        return;
+      }
+      anchorTimes.forEach(time => {
+        const slotInfo = this.statusData.find((s: any) => s.startTime24 === time);
+        if (slotInfo) {
+          this.selectedSlots.push({
+            fieldName: court.fieldName,
+            slotLabel: slotInfo.slot,
+            displayRange: slotInfo.slotRangeDisplay,
+            startTime24: slotInfo.startTime24,
+            endTime24: slotInfo.endTime24,
+            durationMinutes: slotInfo.durationMinutes || 30,
+            selectedSport: selectedSport,
+            isInitialPair: true
+          });
+        }
+      });
+      return;
+    }
+    
     const prospectiveSize = this.getProspectiveGroupSize(slotData, court.fieldName);
     if (prospectiveSize > 0) {
       if (prospectiveSize > MAX_SLOTS) {
@@ -722,7 +758,27 @@ export class GameSlotDetailsComponent {
     if (!this.isFutureTime(slotData.startTime24) || court.status !== 'Available') {
       return false;
     }
+    if (this.isSlotSelected(slotData, court)) {
+      return true;
+    }
+    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
+    if (courtSlots.length > 0) {
+      return this.isSlotAdjacentToExisting(slotData, court.fieldName) && 
+             this.getProspectiveGroupSize(slotData, court.fieldName) <= MAX_SLOTS;
+    }
+    const otherCourtsSlots = this.selectedSlots.filter(s => s.fieldName !== court.fieldName);
+    if (otherCourtsSlots.length > 0) {
+      const anchorTimes = this.getAnchorTimeSlots();
+      return anchorTimes.includes(slotData.startTime24);
+    }
     return true;
+  }
+
+  getAnchorTimeSlots(): string[] {
+    if (this.selectedSlots.length === 0) return [];
+    const firstCourt = this.selectedSlots[0].fieldName;
+    const firstCourtSlots = this.selectedSlots.filter(s => s.fieldName === firstCourt);
+    return firstCourtSlots.map(s => s.startTime24);
   }
 
   isSlotSelected(slotData: any, court: any) {

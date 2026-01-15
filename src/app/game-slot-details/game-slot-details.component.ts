@@ -678,6 +678,10 @@ export class GameSlotDetailsComponent {
     
     if (courtSlots.length === 0 && otherCourtsSlots.length > 0) {
       const anchorTimes = this.getAnchorTimeSlots();
+      if (!anchorTimes.includes(slotData.startTime24)) {
+        this.domeService.showError('Multi-court bookings require the same time slots. Please select matching slots.');
+        return;
+      }
       let allAvailable = true;
       for (const time of anchorTimes) {
         const slotInfo = this.statusData.find((s: any) => s.startTime24 === time);
@@ -757,19 +761,6 @@ export class GameSlotDetailsComponent {
   canSelectSlot(slotData: any, court: any) {
     if (!this.isFutureTime(slotData.startTime24) || court.status !== 'Available') {
       return false;
-    }
-    if (this.isSlotSelected(slotData, court)) {
-      return true;
-    }
-    const courtSlots = this.getCourtSelectedSlots(court.fieldName);
-    if (courtSlots.length > 0) {
-      return this.isSlotAdjacentToExisting(slotData, court.fieldName) && 
-             this.getProspectiveGroupSize(slotData, court.fieldName) <= MAX_SLOTS;
-    }
-    const otherCourtsSlots = this.selectedSlots.filter(s => s.fieldName !== court.fieldName);
-    if (otherCourtsSlots.length > 0) {
-      const anchorTimes = this.getAnchorTimeSlots();
-      return anchorTimes.includes(slotData.startTime24);
     }
     return true;
   }

@@ -129,11 +129,23 @@ export class RepeatBookingComponent implements OnInit {
       ? this.parseLocalDate(this.endDate) 
       : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
     
+    // Always include the selected booking date first
+    const startDateStr = this.formatLocalDateStr(startDate);
+    if (!this.exceptions.includes(startDateStr)) {
+      this.calculatedOccurrences.push(startDateStr);
+      if (this.endType === 'occurrences' && this.calculatedOccurrences.length >= this.endOccurrences) {
+        this.buildSummary();
+        return;
+      }
+    }
+    
+    // Then apply rule for subsequent dates
     let currentDate = new Date(startDate);
+    currentDate.setDate(currentDate.getDate() + 1);
     let iterations = 0;
 
     while (iterations < maxIterations && currentDate <= endDateLimit) {
-      if (this.isValidOccurrence(currentDate)) {
+      if (this.isValidOccurrenceForRule(currentDate)) {
         const dateStr = this.formatLocalDateStr(currentDate);
         if (!this.exceptions.includes(dateStr)) {
           this.calculatedOccurrences.push(dateStr);
@@ -149,7 +161,7 @@ export class RepeatBookingComponent implements OnInit {
     this.buildSummary();
   }
 
-  isValidOccurrence(date: Date): boolean {
+  isValidOccurrenceForRule(date: Date): boolean {
     const dayOfWeek = date.getDay();
     const startDate = this.parseLocalDate(this.bookingDate);
 
@@ -270,11 +282,15 @@ export class RepeatBookingComponent implements OnInit {
       : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
     const maxIterations = 730;
     
+    // Always include the booking date first
+    dates.push(this.formatLocalDateStr(startDate));
+    
     let currentDate = new Date(startDate);
+    currentDate.setDate(currentDate.getDate() + 1);
     let iterations = 0;
 
     while (iterations < maxIterations && currentDate <= endDateLimit) {
-      if (this.isValidOccurrence(currentDate)) {
+      if (this.isValidOccurrenceForRule(currentDate)) {
         dates.push(this.formatLocalDateStr(currentDate));
         if (this.endType === 'occurrences' && dates.length >= this.endOccurrences + this.exceptions.length) {
           break;

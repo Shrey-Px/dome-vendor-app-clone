@@ -594,8 +594,9 @@ export class BookingDetailsComponent {
   }
 
   getBookingDate(): Date {
-    if (this.slotBookingFormData?.dateValue) {
-      return new Date(this.slotBookingFormData.dateValue);
+    if (this.slotBookingFormData?.slotDateValue) {
+      const parts = this.slotBookingFormData.slotDateValue.split('-');
+      return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
     }
     return new Date();
   }

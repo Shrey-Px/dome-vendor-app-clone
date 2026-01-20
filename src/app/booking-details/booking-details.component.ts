@@ -398,16 +398,52 @@ export class BookingDetailsComponent {
     if (this.userDetailsForm.valid) {
       const consolidatedSlots = this.consolidateSlotsByCourt();
       
-      const createBookingPayloads = consolidatedSlots.map((slot) => {
+      const createBookingPayloads = this.buildBookingPayloads(consolidatedSlots);
+
+      from(createBookingPayloads).pipe(
+        concatMap((createBookingData: any) => this.domeService.createBooking(createBookingData)),
+        toArray()
+      ).subscribe({
+        next: (responses: any) => {
+          bookingIds = responses.map((booking: any) => booking.bookingId);
+          console.log('Booking Created Successfully');
+          const bookingSummary = this.buildBookingSummary();
+          this.router.navigate(['/vision-badminton/paymentSuccess'], {
+            state: { bookingSummary }
+          });
+        },
+        error: (err) => {
+          console.error('Error:', err)
+        }
+      });
+    }
+    else {
+      console.log('Form is invalid');
+    }
+    this.ngxLoader.stop();
+  }
+
+  buildBookingPayloads(consolidatedSlots: CartSlotSelection[]): any[] {
+    const payloads: any[] = [];
+    
+    const occurrenceDates = this.isRepeatBooking() && this.repeatConfig?.occurrences 
+      ? this.repeatConfig.occurrences 
+      : [this.slotBookingFormData?.slotDateValue];
+
+    for (const occurrenceDate of occurrenceDates) {
+      const dayType = this.getDayTypeForDate(occurrenceDate);
+      
+      for (const slot of consolidatedSlots) {
         const slotSport = slot.selectedSport || this.slotBookingFormData?.gameName;
         const sportGameDetails = this.getGameDetailsBySport(slotSport);
-        const pricing = this.calculateSlotPricing(slot.startTime, slot.durationMinutes, sportGameDetails);
+        const pricing = this.calculateSlotPricingForDay(slot.startTime, slot.durationMinutes, dayType, sportGameDetails);
         const slotCost = pricing.courtCost;
         const slotConvenienceFee = slotCost / 100;
         const slotSubtotal = slotCost + slotConvenienceFee;
         const slotTax = 0;
         const slotTotal = slotSubtotal;
-        return {
+
+        payloads.push({
           "_id": this.generateBookingId(),
           "venue": this.completeVenueDetails?.venueId,
           "owner_id": "6952c1164b0c31653daf31ef",
@@ -426,8 +462,8 @@ export class BookingDetailsComponent {
           "discount": 0.0,
           "priceAfterDeductingDiscount": parseFloat(slotTotal.toFixed(2)),
           "duration": parseFloat((slot.durationMinutes / 60.0).toFixed(1)),
-          "startTime": `${this.slotBookingFormData?.slotDateValue}T${slot.startTime}`,
-          "endTime": `${this.slotBookingFormData?.slotDateValue}T${this.gameEndTime(slot.startTime, slot.durationMinutes)}`,
+          "startTime": `${occurrenceDate}T${slot.startTime}`,
+          "endTime": `${occurrenceDate}T${this.gameEndTime(slot.startTime, slot.durationMinutes)}`,
           "bookingDate": this.formatLocalDateTime(new Date()),
           "currency": "cad",
           "paymentIntentStatus": "",
@@ -451,31 +487,65 @@ export class BookingDetailsComponent {
           "totalDuration": parseFloat((slot.durationMinutes / 60.0).toFixed(1)),
           "nonPeakPricePerHour": parseFloat(pricing.nonPeakPricePerHour.toFixed(2)),
           "peakPricePerHour": parseFloat(pricing.peakPricePerHour.toFixed(2)),
-          "environment": "production"
-        };
-      });
+          "environment": "production",
+          "repeatBookingGroup": this.isRepeatBooking() ? this.generateRepeatGroupId() : null
+        });
+      }
+    }
 
-      from(createBookingPayloads).pipe(
-        concatMap((createBookingData: any) => this.domeService.createBooking(createBookingData)),
-        toArray()
-      ).subscribe({
-        next: (responses: any) => {
-          bookingIds = responses.map((booking: any) => booking.bookingId);
-          console.log('Booking Created Successfully');
-          const bookingSummary = this.buildBookingSummary();
-          this.router.navigate(['/vision-badminton/paymentSuccess'], {
-            state: { bookingSummary }
-          });
-        },
-        error: (err) => {
-          console.error('Error:', err)
-        }
-      });
+    return payloads;
+  }
+
+  getDayTypeForDate(dateStr: string): 'weekday' | 'weekend' {
+    const parts = dateStr.split('-');
+    const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    const dayOfWeek = date.getDay();
+    return (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekend' : 'weekday';
+  }
+
+  calculateSlotPricingForDay(slotTime: string, duration: number, dayType: 'weekday' | 'weekend', sportGameDetails?: any): SlotPricingInfo {
+    const gameDetailsToUse = sportGameDetails || this.gameDetails;
+    let peakSlotStartTime: any, totalPeakHalfHours: any, generatePeakHalfHourRanges: any, peakHalfHours: any, courtCost: any;
+    const slotRanges = this.generateGameHalfHourlyRanges(slotTime, duration);
+    
+    if (dayType === 'weekday') {
+      peakSlotStartTime = (gameDetailsToUse.timing.weekdayPeakHoursStartTime).slice(-8);
+      totalPeakHalfHours = this.calculateHours(gameDetailsToUse.timing.weekdayPeakHoursStartTime, gameDetailsToUse.timing.weekdayPeakHoursEndTime);
+      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
+      courtCost = ((peakHalfHours * gameDetailsToUse.weekdayPeakHoursHourlyRate +
+        (slotRanges.length - peakHalfHours) * gameDetailsToUse.weekdayHourlyRate) / 2) * this.price;
+      return {
+        courtCost,
+        peakHoursDuration: peakHalfHours / 2.0,
+        nonPeakHoursDuration: (slotRanges.length - peakHalfHours) / 2.0,
+        nonPeakPricePerHour: parseFloat((gameDetailsToUse.weekdayPeakHoursHourlyRate).toFixed(2)),
+        peakPricePerHour: parseFloat((gameDetailsToUse.weekdayHourlyRate).toFixed(2))
+      };
+    } else {
+      peakSlotStartTime = (gameDetailsToUse.timing.weekendPeakHoursStartTime).slice(-8);
+      totalPeakHalfHours = this.calculateHours(gameDetailsToUse.timing.weekendPeakHoursStartTime, gameDetailsToUse.timing.weekendPeakHoursEndTime);
+      generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
+      courtCost = (((peakHalfHours * gameDetailsToUse.weekendPeakHoursHourlyRate) +
+        ((slotRanges.length - peakHalfHours) * gameDetailsToUse.weekendHourlyRate)) / 2) * this.price;
+      return {
+        courtCost,
+        peakHoursDuration: peakHalfHours / 2.0,
+        nonPeakHoursDuration: (slotRanges.length - peakHalfHours) / 2.0,
+        nonPeakPricePerHour: parseFloat((gameDetailsToUse.weekendPeakHoursHourlyRate).toFixed(2)),
+        peakPricePerHour: parseFloat((gameDetailsToUse.weekendHourlyRate).toFixed(2))
+      };
     }
-    else {
-      console.log('Form is invalid');
+  }
+
+  private repeatGroupId: string | null = null;
+  
+  generateRepeatGroupId(): string {
+    if (!this.repeatGroupId) {
+      this.repeatGroupId = 'RG' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
     }
-    this.ngxLoader.stop();
+    return this.repeatGroupId;
   }
 
   formatLocalDateTime(date: Date): string {
@@ -636,6 +706,41 @@ export class BookingDetailsComponent {
 
   onRepeatConfigChange(config: RepeatConfig) {
     this.repeatConfig = config;
-    console.log('Repeat config updated:', config);
+    
+    if (config.type !== 'none' && config.occurrencePricing && config.occurrencePricing.length > 0) {
+      this.courtCost = config.totalCost || 0;
+      this.serviceCharge = config.totalServiceFee || 0;
+      this.subTotal = this.courtCost + this.serviceCharge;
+      this.total = this.subTotal;
+    } else {
+      this.recalculateCartTotals();
+    }
+  }
+
+  getRepeatPricingSummary(): { weekdayCount: number; weekendCount: number; weekdayTotal: number; weekendTotal: number } {
+    if (!this.repeatConfig?.occurrencePricing) {
+      return { weekdayCount: 0, weekendCount: 0, weekdayTotal: 0, weekendTotal: 0 };
+    }
+    
+    let weekdayCount = 0;
+    let weekendCount = 0;
+    let weekdayTotal = 0;
+    let weekendTotal = 0;
+    
+    for (const pricing of this.repeatConfig.occurrencePricing) {
+      if (pricing.dayType === 'weekday') {
+        weekdayCount++;
+        weekdayTotal += pricing.courtCost;
+      } else {
+        weekendCount++;
+        weekendTotal += pricing.courtCost;
+      }
+    }
+    
+    return { weekdayCount, weekendCount, weekdayTotal, weekendTotal };
+  }
+
+  isRepeatBooking(): boolean {
+    return this.repeatConfig?.type !== 'none' && (this.repeatConfig?.occurrences?.length || 0) > 1;
   }
 }

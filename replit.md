@@ -114,12 +114,27 @@ Each repeat option includes:
 - **Exceptions**: Select dates to exclude from the repeat pattern
 - **Repeat Summary**: Shows calculated occurrence dates
 
+Dynamic Pricing:
+- Pricing updates dynamically based on occurrence dates
+- Weekday vs weekend rates applied per occurrence
+- Peak vs non-peak hour rates factored in for each occurrence
+- Booking Summary shows breakdown: weekday count/total and weekend count/total
+- Total pricing recalculates automatically when repeat options change
+
+Booking Creation:
+- Each occurrence creates a separate booking ID per court
+- Each booking ID has its own calculated price based on that date's rates
+- All bookings in a repeat series share a common `repeatBookingGroup` identifier
+
 Implementation files:
-- `src/app/repeat-booking/repeat-booking.component.ts` - Repeat booking logic
+- `src/app/repeat-booking/repeat-booking.component.ts` - Repeat booking logic and pricing calculation
 - `src/app/repeat-booking/repeat-booking.component.html` - UI template
 - `src/app/repeat-booking/repeat-booking.component.scss` - Styling
+- `src/app/booking-details/booking-details.component.ts` - Booking creation with repeat support
 
 ## Recent Changes
+- 2026-01-20: Added dynamic pricing for repeat bookings with weekday/weekend and peak/non-peak rate calculations per occurrence
+- 2026-01-20: Updated booking creation to generate separate booking IDs per court per occurrence with repeatBookingGroup identifier
 - 2026-01-20: Fixed repeat booking date parsing to use local dates (no timezone offset issues)
 - 2026-01-20: Added Repeat Booking feature with Daily/Weekly/Monthly options, exceptions, and occurrence summary
 - 2026-01-12: Fixed calendar view to block multi-sport court slots when booked for Pickleball (merges Pickleball bookings into Badminton view)

@@ -2,6 +2,16 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+export interface OccurrencePricing {
+  date: string;
+  dayType: 'weekday' | 'weekend';
+  courtCost: number;
+  peakHoursDuration: number;
+  nonPeakHoursDuration: number;
+  peakPricePerHour: number;
+  nonPeakPricePerHour: number;
+}
+
 export interface RepeatConfig {
   type: 'none' | 'daily' | 'weekly' | 'monthly';
   dailyRule?: 'weekdays' | 'weekends' | 'every';
@@ -16,6 +26,30 @@ export interface RepeatConfig {
   endOccurrences?: number;
   exceptions: string[];
   occurrences: string[];
+  occurrencePricing?: OccurrencePricing[];
+  totalCost?: number;
+  totalServiceFee?: number;
+  grandTotal?: number;
+}
+
+export interface CartSlotInfo {
+  fieldName: string;
+  startTime: string;
+  durationMinutes: number;
+  selectedSport?: string;
+}
+
+export interface GameRates {
+  weekdayHourlyRate: number;
+  weekdayPeakHoursHourlyRate: number;
+  weekendHourlyRate: number;
+  weekendPeakHoursHourlyRate: number;
+  timing: {
+    weekdayPeakHoursStartTime: string;
+    weekdayPeakHoursEndTime: string;
+    weekendPeakHoursStartTime: string;
+    weekendPeakHoursEndTime: string;
+  };
 }
 
 @Component({
@@ -29,6 +63,9 @@ export class RepeatBookingComponent implements OnInit {
   @Input() bookingDate: Date = new Date();
   @Input() bookingStartTime: string = '09:00';
   @Input() bookingEndTime: string = '10:00';
+  @Input() cartSlots: CartSlotInfo[] = [];
+  @Input() gameDetails: GameRates | null = null;
+  @Input() allGameDetails: any[] = [];
   @Output() repeatConfigChange = new EventEmitter<RepeatConfig>();
 
   repeatType: 'none' | 'daily' | 'weekly' | 'monthly' = 'none';
@@ -309,14 +346,162 @@ export class RepeatBookingComponent implements OnInit {
     return this.exceptions.join(', ');
   }
 
+  getDayType(dateStr: string): 'weekday' | 'weekend' {
+    const date = this.parseLocalDate(dateStr);
+    const dayOfWeek = date.getDay();
+    return (dayOfWeek === 0 || dayOfWeek === 6) ? 'weekend' : 'weekday';
+  }
+
+  getGameDetailsBySport(sportName: string): GameRates | null {
+    if (this.allGameDetails.length > 0) {
+      const sportDetails = this.allGameDetails.find((game: any) => game.name === sportName);
+      if (sportDetails) return sportDetails;
+    }
+    return this.gameDetails;
+  }
+
+  calculateOccurrencePricing(): OccurrencePricing[] {
+    if (!this.gameDetails || this.cartSlots.length === 0) {
+      return [];
+    }
+
+    const pricing: OccurrencePricing[] = [];
+
+    for (const dateStr of this.calculatedOccurrences) {
+      const dayType = this.getDayType(dateStr);
+      let totalCourtCost = 0;
+      let totalPeakHours = 0;
+      let totalNonPeakHours = 0;
+      let peakRate = 0;
+      let nonPeakRate = 0;
+
+      for (const slot of this.cartSlots) {
+        const sportDetails = this.getGameDetailsBySport(slot.selectedSport || '');
+        const gameRates = sportDetails || this.gameDetails;
+        
+        if (!gameRates) continue;
+
+        const slotPricing = this.calculateSlotPricingForDay(
+          slot.startTime, 
+          slot.durationMinutes, 
+          dayType, 
+          gameRates
+        );
+
+        totalCourtCost += slotPricing.courtCost;
+        totalPeakHours += slotPricing.peakHoursDuration;
+        totalNonPeakHours += slotPricing.nonPeakHoursDuration;
+        peakRate = slotPricing.peakPricePerHour;
+        nonPeakRate = slotPricing.nonPeakPricePerHour;
+      }
+
+      pricing.push({
+        date: dateStr,
+        dayType,
+        courtCost: totalCourtCost,
+        peakHoursDuration: totalPeakHours,
+        nonPeakHoursDuration: totalNonPeakHours,
+        peakPricePerHour: peakRate,
+        nonPeakPricePerHour: nonPeakRate
+      });
+    }
+
+    return pricing;
+  }
+
+  calculateSlotPricingForDay(slotTime: string, duration: number, dayType: 'weekday' | 'weekend', gameRates: GameRates): OccurrencePricing {
+    const slotRanges = this.generateGameHalfHourlyRanges(slotTime, duration);
+    let peakSlotStartTime: string;
+    let totalPeakHalfHours: number;
+    let peakHalfHours: number;
+    let courtCost: number;
+    let peakPricePerHour: number;
+    let nonPeakPricePerHour: number;
+
+    if (dayType === 'weekday') {
+      peakSlotStartTime = gameRates.timing.weekdayPeakHoursStartTime.slice(-8);
+      totalPeakHalfHours = this.calculatePeakHalfHours(
+        gameRates.timing.weekdayPeakHoursStartTime, 
+        gameRates.timing.weekdayPeakHoursEndTime
+      );
+      const generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
+      courtCost = ((peakHalfHours * gameRates.weekdayPeakHoursHourlyRate +
+        (slotRanges.length - peakHalfHours) * gameRates.weekdayHourlyRate) / 2);
+      nonPeakPricePerHour = parseFloat((gameRates.weekdayPeakHoursHourlyRate).toFixed(2));
+      peakPricePerHour = parseFloat((gameRates.weekdayHourlyRate).toFixed(2));
+    } else {
+      peakSlotStartTime = gameRates.timing.weekendPeakHoursStartTime.slice(-8);
+      totalPeakHalfHours = this.calculatePeakHalfHours(
+        gameRates.timing.weekendPeakHoursStartTime, 
+        gameRates.timing.weekendPeakHoursEndTime
+      );
+      const generatePeakHalfHourRanges = this.generateGameHalfHourlyRanges(peakSlotStartTime, totalPeakHalfHours * 30);
+      peakHalfHours = this.timeSlotMatches(slotRanges, generatePeakHalfHourRanges);
+      courtCost = ((peakHalfHours * gameRates.weekendPeakHoursHourlyRate +
+        (slotRanges.length - peakHalfHours) * gameRates.weekendHourlyRate) / 2);
+      nonPeakPricePerHour = parseFloat((gameRates.weekendPeakHoursHourlyRate).toFixed(2));
+      peakPricePerHour = parseFloat((gameRates.weekendHourlyRate).toFixed(2));
+    }
+
+    return {
+      date: '',
+      dayType,
+      courtCost,
+      peakHoursDuration: peakHalfHours / 2.0,
+      nonPeakHoursDuration: (slotRanges.length - peakHalfHours) / 2.0,
+      peakPricePerHour,
+      nonPeakPricePerHour
+    };
+  }
+
+  generateGameHalfHourlyRanges(startTime: string, totalMinutes: number): string[] {
+    const [startHour, startMinute, startSecond] = startTime.split(':').map(Number);
+    const ranges: string[] = [];
+    const totalHalfHours = Math.ceil(totalMinutes / 30);
+    for (let i = 0; i < totalHalfHours; i++) {
+      const start = new Date();
+      start.setHours(startHour, startMinute + i * 30, startSecond || 0, 0);
+      const end = new Date(start);
+      end.setMinutes(start.getMinutes() + 30);
+      const format = (date: Date) => date.toTimeString().split(' ')[0];
+      ranges.push(`${format(start)} - ${format(end)}`);
+    }
+    return ranges;
+  }
+
+  calculatePeakHalfHours(startDateTime: string, endDateTime: string): number {
+    const start = new Date(startDateTime).getTime();
+    const end = new Date(endDateTime).getTime();
+    const halfHour = 30 * 60 * 1000;
+    return Math.floor((end - start) / halfHour);
+  }
+
+  timeSlotMatches(slotRanges: string[], peakRanges: string[]): number {
+    let matches = 0;
+    for (const slot of slotRanges) {
+      if (peakRanges.includes(slot)) matches++;
+    }
+    return matches;
+  }
+
   emitConfig() {
+    const occurrencePricing = this.calculateOccurrencePricing();
+    const totalCost = occurrencePricing.reduce((sum, p) => sum + p.courtCost, 0);
+    const totalServiceFee = totalCost / 100;
+    const grandTotal = totalCost + totalServiceFee;
+
     const config: RepeatConfig = {
       type: this.repeatType,
       endType: this.endType,
       endDate: this.endType === 'date' ? new Date(this.endDate) : undefined,
       endOccurrences: this.endType === 'occurrences' ? this.endOccurrences : undefined,
       exceptions: [...this.exceptions],
-      occurrences: [...this.calculatedOccurrences]
+      occurrences: [...this.calculatedOccurrences],
+      occurrencePricing,
+      totalCost,
+      totalServiceFee,
+      grandTotal
     };
 
     if (this.repeatType === 'daily') {

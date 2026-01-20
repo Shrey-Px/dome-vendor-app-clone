@@ -35,10 +35,29 @@
                     <span>{{detailsSummary.dateTime}}</span>
                     <span>Duration: {{detailsSummary.duration}}</span>
                     <div class="rental-fees" *ngIf="state.bookingType!=='update'">
-                        <div class="court-rental">
-                            <div><span>Court Rental:</span></div>
-                            <div><span>${{courtCost.toFixed(2)}}</span></div>
-                        </div>
+                        <ng-container *ngIf="isRepeatBooking(); else singleBookingPricing">
+                            <div class="repeat-pricing-header">
+                                <span class="pricing-label">Repeat Booking ({{repeatConfig?.occurrences?.length}} occurrences)</span>
+                            </div>
+                            <div class="weekday-pricing" *ngIf="getRepeatPricingSummary().weekdayCount > 0">
+                                <div><span>Weekday ({{getRepeatPricingSummary().weekdayCount}}):</span></div>
+                                <div><span>${{getRepeatPricingSummary().weekdayTotal.toFixed(2)}}</span></div>
+                            </div>
+                            <div class="weekend-pricing" *ngIf="getRepeatPricingSummary().weekendCount > 0">
+                                <div><span>Weekend ({{getRepeatPricingSummary().weekendCount}}):</span></div>
+                                <div><span>${{getRepeatPricingSummary().weekendTotal.toFixed(2)}}</span></div>
+                            </div>
+                            <div class="court-rental">
+                                <div><span>Court Rental Total:</span></div>
+                                <div><span>${{courtCost.toFixed(2)}}</span></div>
+                            </div>
+                        </ng-container>
+                        <ng-template #singleBookingPricing>
+                            <div class="court-rental">
+                                <div><span>Court Rental:</span></div>
+                                <div><span>${{courtCost.toFixed(2)}}</span></div>
+                            </div>
+                        </ng-template>
                         <div class="service-fee">
                             <div><span>Service Fee(1%):</span></div>
                             <div><span>${{serviceCharge.toFixed(2)}}</span></div>
@@ -47,10 +66,6 @@
                             <div><span>Subtotal:</span></div>
                             <div><span>${{subTotal.toFixed(2)}}</span></div>
                         </div>
-                        <!-- <div class="tax">
-                            <div><span>Tax(13%):</span></div>
-                            <div><span>${{tax.toFixed(2)}}</span></div>
-                        </div> -->
                     </div>
                     <div class="total" *ngIf="state.bookingType!=='update'">
                         <div><span>Total:</span></div>
@@ -61,6 +76,9 @@
                         [bookingDate]="getBookingDate()"
                         [bookingStartTime]="getBookingStartTime()"
                         [bookingEndTime]="getBookingEndTime()"
+                        [cartSlots]="cartSlots"
+                        [gameDetails]="gameDetails"
+                        [allGameDetails]="allGameDetails"
                         (repeatConfigChange)="onRepeatConfigChange($event)">
                     </app-repeat-booking>
                 </div>

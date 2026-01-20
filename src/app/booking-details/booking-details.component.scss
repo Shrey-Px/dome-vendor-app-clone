@@ -191,6 +191,26 @@
                         color: #EF2F50;
                     }
 
+                    .repeat-pricing-header {
+                        margin-bottom: 8px;
+                        
+                        .pricing-label {
+                            font-weight: 600;
+                            color: #2F4858;
+                            font-size: 13px;
+                        }
+                    }
+
+                    .weekday-pricing,
+                    .weekend-pricing {
+                        display: flex;
+                        flex-direction: row;
+                        justify-content: space-between;
+                        padding-left: 10px;
+                        font-size: 12px;
+                        color: #6B7280;
+                    }
+
                     .court-rental,
                     .service-fee,
                     .tax,

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, OnChanges, SimpleChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -25,7 +25,7 @@ export interface RepeatConfig {
   standalone: true,
   imports: [CommonModule, FormsModule]
 })
-export class RepeatBookingComponent implements OnInit {
+export class RepeatBookingComponent implements OnInit, OnChanges {
   @Input() bookingDate: Date = new Date();
   @Input() bookingStartTime: string = '09:00';
   @Input() bookingEndTime: string = '10:00';
@@ -56,12 +56,25 @@ export class RepeatBookingComponent implements OnInit {
 
   calculatedOccurrences: string[] = [];
   repeatSummary: string = '';
+  private initialized: boolean = false;
 
   ngOnInit() {
-    const twoWeeksLater = new Date(this.bookingDate);
+    this.initializeEndDate();
+    this.initialized = true;
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['bookingDate'] && this.bookingDate) {
+      this.initializeEndDate();
+      this.calculateOccurrences();
+    }
+  }
+
+  private initializeEndDate() {
+    const bookingDateParsed = this.parseLocalDate(this.bookingDate);
+    const twoWeeksLater = new Date(bookingDateParsed);
     twoWeeksLater.setDate(twoWeeksLater.getDate() + 14);
     this.endDate = this.formatDateForInput(twoWeeksLater);
-    this.calculateOccurrences();
   }
 
   onRepeatTypeChange() {

@@ -123,16 +123,18 @@ export class RepeatBookingComponent implements OnInit {
       return;
     }
 
-    const startDate = new Date(this.bookingDate);
+    const startDate = this.parseLocalDate(this.bookingDate);
     const maxIterations = 730;
-    const endDateLimit = this.endType === 'date' ? new Date(this.endDate) : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
+    const endDateLimit = this.endType === 'date' 
+      ? this.parseLocalDate(this.endDate) 
+      : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
     
     let currentDate = new Date(startDate);
     let iterations = 0;
 
     while (iterations < maxIterations && currentDate <= endDateLimit) {
       if (this.isValidOccurrence(currentDate)) {
-        const dateStr = this.formatDateStr(currentDate);
+        const dateStr = this.formatLocalDateStr(currentDate);
         if (!this.exceptions.includes(dateStr)) {
           this.calculatedOccurrences.push(dateStr);
           if (this.endType === 'occurrences' && this.calculatedOccurrences.length >= this.endOccurrences) {
@@ -149,7 +151,7 @@ export class RepeatBookingComponent implements OnInit {
 
   isValidOccurrence(date: Date): boolean {
     const dayOfWeek = date.getDay();
-    const startDate = new Date(this.bookingDate);
+    const startDate = this.parseLocalDate(this.bookingDate);
 
     switch (this.repeatType) {
       case 'daily':
@@ -193,7 +195,7 @@ export class RepeatBookingComponent implements OnInit {
   }
 
   buildSummary() {
-    const startDate = new Date(this.bookingDate);
+    const startDate = this.parseLocalDate(this.bookingDate);
     const startDateStr = this.formatDateDisplay(startDate);
     let ruleDesc = '';
 
@@ -217,7 +219,7 @@ export class RepeatBookingComponent implements OnInit {
 
     let endDesc = '';
     if (this.endType === 'date') {
-      const endDateObj = new Date(this.endDate);
+      const endDateObj = this.parseLocalDate(this.endDate);
       endDesc = `End by ${this.formatDateDisplay(endDateObj)}, at ${this.bookingEndTime}`;
     } else {
       endDesc = `End after ${this.endOccurrences} occurrence(s)`;
@@ -229,8 +231,23 @@ export class RepeatBookingComponent implements OnInit {
     this.repeatSummary = `Repeat summary: ${ruleDesc}. Begin on ${startDateStr} at ${this.bookingStartTime}. ${endDesc}. Occurrences: ${occList}${moreCount}.`;
   }
 
+  parseLocalDate(dateInput: Date | string): Date {
+    if (dateInput instanceof Date) {
+      return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+    }
+    const parts = dateInput.split('-');
+    return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+  }
+
   formatDateStr(date: Date): string {
     return date.toISOString().split('T')[0];
+  }
+
+  formatLocalDateStr(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   formatDateForInput(date: Date): string {
@@ -247,8 +264,10 @@ export class RepeatBookingComponent implements OnInit {
 
   getAllPossibleDates(): string[] {
     const dates: string[] = [];
-    const startDate = new Date(this.bookingDate);
-    const endDateLimit = this.endType === 'date' ? new Date(this.endDate) : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
+    const startDate = this.parseLocalDate(this.bookingDate);
+    const endDateLimit = this.endType === 'date' 
+      ? this.parseLocalDate(this.endDate) 
+      : new Date(startDate.getTime() + 365 * 24 * 60 * 60 * 1000);
     const maxIterations = 730;
     
     let currentDate = new Date(startDate);
@@ -256,7 +275,7 @@ export class RepeatBookingComponent implements OnInit {
 
     while (iterations < maxIterations && currentDate <= endDateLimit) {
       if (this.isValidOccurrence(currentDate)) {
-        dates.push(this.formatDateStr(currentDate));
+        dates.push(this.formatLocalDateStr(currentDate));
         if (this.endType === 'occurrences' && dates.length >= this.endOccurrences + this.exceptions.length) {
           break;
         }

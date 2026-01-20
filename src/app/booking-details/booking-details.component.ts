@@ -594,8 +594,17 @@ export class BookingDetailsComponent {
   }
 
   getBookingDate(): Date {
+    if (this.slotBookingFormData?.slotDateValue) {
+      const parts = this.slotBookingFormData.slotDateValue.split('-');
+      return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    }
     if (this.slotBookingFormData?.dateValue) {
-      return new Date(this.slotBookingFormData.dateValue);
+      const dateVal = this.slotBookingFormData.dateValue;
+      if (typeof dateVal === 'string' && dateVal.includes('-')) {
+        const parts = dateVal.split('-');
+        return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      }
+      return new Date(dateVal);
     }
     return new Date();
   }

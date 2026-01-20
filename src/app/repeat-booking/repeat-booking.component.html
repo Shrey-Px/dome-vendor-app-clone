@@ -1,0 +1,111 @@
+<div class="repeat-booking-container">
+  <div class="repeat-section">
+    <div class="section-title">Repeat</div>
+    <select class="repeat-dropdown" [(ngModel)]="repeatType" (ngModelChange)="onRepeatTypeChange()">
+      <option value="none">None</option>
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+  </div>
+
+  <div class="repeat-options" *ngIf="repeatType !== 'none'">
+    <div class="daily-options" *ngIf="repeatType === 'daily'">
+      <div class="rule-section">
+        <div class="rule-title">Daily Rule <span class="required">*</span></div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="dailyRule" value="weekdays" [(ngModel)]="dailyRule" (ngModelChange)="onRuleChange()">
+            <span>Monday to Friday</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="dailyRule" value="weekends" [(ngModel)]="dailyRule" (ngModelChange)="onRuleChange()">
+            <span>Saturday & Sunday</span>
+          </label>
+          <label class="radio-option every-option">
+            <input type="radio" name="dailyRule" value="every" [(ngModel)]="dailyRule" (ngModelChange)="onRuleChange()">
+            <span>Every</span>
+            <input type="number" class="interval-input" [(ngModel)]="dailyInterval" (ngModelChange)="onRuleChange()" min="1" max="30" [disabled]="dailyRule !== 'every'">
+            <span>day(s)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="weekly-options" *ngIf="repeatType === 'weekly'">
+      <div class="rule-section">
+        <div class="rule-title">Weekly Rule <span class="required">*</span></div>
+        <div class="weekly-rule-row">
+          <span>Every</span>
+          <input type="number" class="interval-input" [(ngModel)]="weeklyInterval" (ngModelChange)="onRuleChange()" min="1" max="52">
+          <span>week(s) on</span>
+        </div>
+        <div class="days-selection">
+          <label *ngFor="let day of daysOfWeek" class="day-checkbox" [class.selected]="isWeeklyDaySelected(day)">
+            <input type="checkbox" [checked]="isWeeklyDaySelected(day)" (change)="toggleWeeklyDay(day)">
+            <span>{{day.substring(0, 3)}}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="monthly-options" *ngIf="repeatType === 'monthly'">
+      <div class="rule-section">
+        <div class="rule-title">Monthly Rule <span class="required">*</span></div>
+        <div class="monthly-rule-row">
+          <span>Every</span>
+          <select class="month-interval-select" [(ngModel)]="monthlyInterval" (ngModelChange)="onRuleChange()">
+            <option *ngFor="let m of monthOptions" [value]="m">{{m}}</option>
+          </select>
+          <span>month(s) on</span>
+          <select class="week-select" [(ngModel)]="monthlyWeek" (ngModelChange)="onRuleChange()">
+            <option value="">Select</option>
+            <option *ngFor="let w of weekOptions" [value]="w">{{w}}</option>
+          </select>
+          <select class="day-select" [(ngModel)]="monthlyDay" (ngModelChange)="onRuleChange()">
+            <option value="">Select</option>
+            <option *ngFor="let d of daysOfWeek" [value]="d">{{d}}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="end-section">
+      <div class="rule-title">End <span class="required">*</span></div>
+      <div class="radio-group">
+        <label class="radio-option end-by-option">
+          <input type="radio" name="endType" value="date" [(ngModel)]="endType" (ngModelChange)="onEndChange()">
+          <span>End by</span>
+          <input type="date" class="date-input" [(ngModel)]="endDate" (ngModelChange)="onEndChange()" [disabled]="endType !== 'date'">
+        </label>
+        <label class="radio-option end-after-option">
+          <input type="radio" name="endType" value="occurrences" [(ngModel)]="endType" (ngModelChange)="onEndChange()">
+          <span>End after</span>
+          <input type="number" class="occurrences-input" [(ngModel)]="endOccurrences" (ngModelChange)="onEndChange()" min="1" max="365" [disabled]="endType !== 'occurrences'">
+          <span>occurrence(s)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="exceptions-section">
+      <div class="rule-title">Exceptions <span class="required">*</span></div>
+      <div class="exceptions-dropdown" (click)="showExceptionsDropdown = !showExceptionsDropdown">
+        <span class="exceptions-text">{{getExceptionsDisplay()}}</span>
+        <span class="dropdown-arrow">▼</span>
+      </div>
+      <div class="exceptions-list" *ngIf="showExceptionsDropdown">
+        <div class="exception-date" 
+             *ngFor="let date of getAllPossibleDates()" 
+             [class.selected]="isException(date)"
+             (click)="toggleException(date)">
+          {{date}}
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-section" *ngIf="repeatSummary">
+      <div class="summary-icon">ℹ</div>
+      <div class="summary-text">{{repeatSummary}}</div>
+    </div>
+  </div>
+</div>

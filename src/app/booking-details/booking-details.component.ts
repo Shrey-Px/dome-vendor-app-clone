@@ -3,11 +3,13 @@ import { Component } from '@angular/core';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DomeServiceService } from '../shared/service/dome-service.service';
+import { RepeatConfig } from '../repeat-booking/repeat-booking.component';
 import { from } from 'rxjs';
 import { concatMap, toArray } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmationPopoverComponent } from '../shared/confirmation-popover/confirmation-popover.component';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
+import { RepeatBookingComponent } from '../repeat-booking/repeat-booking.component';
 
 interface CartSlotSelection {
   fieldName: string;
@@ -29,7 +31,7 @@ interface SlotPricingInfo {
   selector: 'app-booking-details',
   templateUrl: './booking-details.component.html',
   styleUrls: ['./booking-details.component.scss'],
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RepeatBookingComponent],
   standalone: true
 })
 export class BookingDetailsComponent {
@@ -71,6 +73,7 @@ export class BookingDetailsComponent {
   state: any;
   cartSlots: CartSlotSelection[] = [];
   cartSlotPricing: SlotPricingInfo[] = [];
+  repeatConfig: RepeatConfig | null = null;
 
   constructor(private router: Router, private dialog: MatDialog, private domeService: DomeServiceService,
     private ngxLoader: NgxUiLoaderService) {
@@ -588,5 +591,42 @@ export class BookingDetailsComponent {
         this.ngxLoader.stop();
       }
     });
+  }
+
+  getBookingDate(): Date {
+    if (this.slotBookingFormData?.dateValue) {
+      return new Date(this.slotBookingFormData.dateValue);
+    }
+    return new Date();
+  }
+
+  getBookingStartTime(): string {
+    if (this.cartSlots.length > 0) {
+      const sortedSlots = [...this.cartSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+      return this.formatTo12Hour(sortedSlots[0].startTime);
+    }
+    if (this.slotBookingFormData?.slotTime) {
+      return this.formatTo12Hour(this.slotBookingFormData.slotTime);
+    }
+    return '09:00 AM';
+  }
+
+  getBookingEndTime(): string {
+    if (this.cartSlots.length > 0) {
+      const sortedSlots = [...this.cartSlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
+      const lastSlot = sortedSlots[sortedSlots.length - 1];
+      const endTime = this.gameEndTime(lastSlot.startTime, lastSlot.durationMinutes);
+      return this.formatTo12Hour(endTime);
+    }
+    if (this.slotBookingFormData?.slotTime && this.slotBookingFormData?.durationValue) {
+      const endTime = this.gameEndTime(this.slotBookingFormData.slotTime, this.slotBookingFormData.durationValue);
+      return this.formatTo12Hour(endTime);
+    }
+    return '10:00 AM';
+  }
+
+  onRepeatConfigChange(config: RepeatConfig) {
+    this.repeatConfig = config;
+    console.log('Repeat config updated:', config);
   }
 }

@@ -102,7 +102,25 @@ Implementation files:
 - `src/app/shared/service/booking-export.service.ts` - Export logic
 - Uses SheetJS (xlsx) and file-saver libraries
 
+### Repeat Booking Feature
+The booking details page includes a "Repeat" dropdown to create recurring bookings:
+- **None**: Single booking (default)
+- **Daily**: Options for Monday-Friday, Saturday-Sunday, or Every X days
+- **Weekly**: Every X weeks on selected days of the week
+- **Monthly**: Every X months on the Nth weekday (e.g., 2nd Sunday)
+
+Each repeat option includes:
+- **End options**: End by specific date or after X occurrences
+- **Exceptions**: Select dates to exclude from the repeat pattern
+- **Repeat Summary**: Shows calculated occurrence dates
+
+Implementation files:
+- `src/app/repeat-booking/repeat-booking.component.ts` - Repeat booking logic
+- `src/app/repeat-booking/repeat-booking.component.html` - UI template
+- `src/app/repeat-booking/repeat-booking.component.scss` - Styling
+
 ## Recent Changes
+- 2026-01-20: Added Repeat Booking feature with Daily/Weekly/Monthly options, exceptions, and occurrence summary
 - 2026-01-12: Fixed calendar view to block multi-sport court slots when booked for Pickleball (merges Pickleball bookings into Badminton view)
 - 2026-01-12: Fixed Update Booking to show actual sport name (Pickleball/Badminton) instead of current view name
 - 2026-01-12: Fixed multi-sport court filter to use fieldName fallback for proper booking categorization

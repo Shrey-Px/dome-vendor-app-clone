@@ -1,0 +1,32 @@
+We need a feature enhancement. In the booking details page, add a 'Repeat' field with the following drop-down options - 'None', 'Daily', 'Weekly', 'Monthly', with the pre-set option being 'None'. Clicking on any of the other drop-down options should open up the following fields:
+
+1. If 'Daily' is selected,
+     i. 'Daily Rule' mandatory field with the following selection options:
+        a) 'Monday to Friday'
+        b) 'Saturday & Sunday'
+        c) 'Every <number> day(s)', wherein <number> is an editable field which is pre-set to the number '1'.
+     ii. 'End' mandatory field with the following selection options:
+        a) 'End by <Date Field>', with calendar drop-down
+        b) 'End after <number> occurrence(s), wherein <number> is an editable numerical field upon option selection which is pre-set to the number '2'.
+     iii. 'Exceptions' mandatory calendar drop-down field pre-set to the text 'No exceptions'. Upon clicking on the calendar drop-down, only the calendar dates applicable as per the above rule should be highlighted (bold font or color highlight) and selectable, with the user able to select the dates for which there would be an exception to applying the rule.
+     iv. Below this, we will need a 'Repeat summary' information text box, summarizing the rule as per the selections.
+         Eg.:  'Repeat summary: On Monday, Tuesday, Wednesday, Thursday, Friday. Begin on Wednesday, January 21, 2026 <Date of selected booking> at 9:00 AM. End by Saturday, January 31, 2026, at 10:00 AM. Occurrences: 2026-01-21, 2026-01-22, 2026-01-23, …, 2026-01-30.'
+
+2. If 'Weekly' is selected,
+     i. 'Weekly Rule' mandatory field with the following line: 'Every <number> week(s) on <day of the week dropdown>'. <number> is an editable numerical field and <day of the week dropdown> is a multi-select dropdown list of the days of the week.
+     ii. 'End' mandatory field with the following selection options:
+        a) 'End by <Date Field>', with calendar drop-down
+        b) 'End after <number> occurrence(s), wherein <number> is an editable numerical field upon option selection which is pre-set to the number '2'.
+     iii. 'Exceptions' mandatory calendar drop-down field pre-set to the text 'No exceptions'. Upon clicking on the calendar drop-down, only the calendar dates applicable as per the above rule should be highlighted (bold font or color highlight) and selectable, with the user able to select the dates for which there would be an exception to applying the rule.
+     iv. Below this, we will need a 'Repeat summary' information text box, summarizing the rule as per the selections.
+         Eg.:  'Repeat summary: Every week on Wednesday. Begin on Wednesday, January 21, 2026 at 9:00 a.m.. End by Monday, November 30, 2026, at 10:00 a.m.. Occurrences: 2026-01-21, 2026-01-28, 2026-02-04, …, 2026-11-25.'
+
+3. If 'Monthly' is selected,
+     i. 'Monthly Rule' mandatory field with the following selection options:
+        a) 'Every <number A> month(s) on <number B> <day of the week>', wherein <number A> is a drop-down list of number 1 to 12 representing the months of the year, <number B> is a drop-down list of the options '1st', '2nd', '3rd', '4th' and <day of the week dropdown> is a dropdown list of the days of the week is different from the 'Repeat Summary'. Let's keep the 'Monthly Rule' pre-set values as follows: 'Every 1 month(s) on <blank 1> <blank 2>, wherein <blank 1> is a pre-set blank value for a drop-down list of 1st, 2nd, 3rd and 4th, and <blank 2> is a pre-set blank value for a drop-down list of days of the week.
+     ii. 'End' mandatory field with the following selection options:
+        a) 'End by <Date Field>', with calendar drop-down
+        b) 'End after <number> occurrence(s), wherein <number> is an editable numerical field upon option selection which is pre-set to the number '2'.
+     iii. 'Exceptions' mandatory calendar drop-down field pre-set to the text 'No exceptions'. Upon clicking on the calendar drop-down, only the calendar dates applicable as per the above rule should be highlighted (bold font or color highlight) and selectable, with the user able to select the dates for which there would be an exception to applying the rule.
+     iv. Below this, we will need a 'Repeat summary' information text box, summarizing the rule as per the selections.
+         Eg.:  'Repeat summary: Every 1 month on 2nd Sunday. Begin on Wednesday, January 21, 2026 (Date of selected booking) at 9:00 AM. End by Saturday, August 31, 2026, at 10:00 AM. Occurrences: 2026-01-21, 2026-02-08, 2026-03-08, …, 2026-08-09.'

@@ -133,6 +133,7 @@ Implementation files:
 - `src/app/booking-details/booking-details.component.ts` - Booking creation with repeat support
 
 ## Recent Changes
+- 2026-01-20: Added day and date display to Booking Summary (e.g., "Thursday, January 22, 2026")
 - 2026-01-20: Added dynamic pricing for repeat bookings with weekday/weekend and peak/non-peak rate calculations per occurrence
 - 2026-01-20: Updated booking creation to generate separate booking IDs per court per occurrence with repeatBookingGroup identifier
 - 2026-01-20: Fixed repeat booking date parsing to use local dates (no timezone offset issues)

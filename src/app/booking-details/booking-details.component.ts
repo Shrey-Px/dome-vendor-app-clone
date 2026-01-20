@@ -43,7 +43,7 @@ export class BookingDetailsComponent {
   cardErrors: string | null = null;
   clientSecret: string | undefined;
   detailsSummary: any = {
-    court: '', dateTime: '', duration: '', sport: ''
+    court: '', dateTime: '', duration: '', sport: '', date: ''
   }
 
   userDetailsForm = new FormGroup({
@@ -88,6 +88,7 @@ export class BookingDetailsComponent {
     this.cartSlots = this.buildCartSlots();
     const sports = [...new Set(this.cartSlots.map(slot => slot.selectedSport || this.slotBookingFormData?.gameName))];
     this.detailsSummary.sport = sports.join(', ');
+    this.detailsSummary.date = this.formatBookingDate();
     if (this.cartSlots.length === 1) {
       const slot = this.cartSlots[0];
       this.detailsSummary.court = slot.fieldName;
@@ -677,6 +678,17 @@ export class BookingDetailsComponent {
       return new Date(dateVal);
     }
     return new Date();
+  }
+
+  formatBookingDate(): string {
+    const date = this.getBookingDate();
+    const options: Intl.DateTimeFormatOptions = { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    };
+    return date.toLocaleDateString('en-US', options);
   }
 
   getBookingStartTime(): string {

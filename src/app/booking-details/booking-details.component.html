@@ -56,14 +56,14 @@
                         <div><span>Total:</span></div>
                         <div class="value"><span>${{total.toFixed(2)}}</span></div>
                     </div>
+                    <app-repeat-booking 
+                        *ngIf="state.bookingType!=='update'"
+                        [bookingDate]="getBookingDate()"
+                        [bookingStartTime]="getBookingStartTime()"
+                        [bookingEndTime]="getBookingEndTime()"
+                        (repeatConfigChange)="onRepeatConfigChange($event)">
+                    </app-repeat-booking>
                 </div>
-                <app-repeat-booking 
-                    *ngIf="state.bookingType!=='update'"
-                    [bookingDate]="getBookingDate()"
-                    [bookingStartTime]="getBookingStartTime()"
-                    [bookingEndTime]="getBookingEndTime()"
-                    (repeatConfigChange)="onRepeatConfigChange($event)">
-                </app-repeat-booking>
                 <div class="user-details" *ngIf="state.bookingType!=='update'">
                     <form [formGroup]="userDetailsForm" (ngSubmit)="onSubmit()">
                         <div class="row">

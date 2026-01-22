@@ -677,6 +677,15 @@ export class BookingDetailsComponent {
       }
       return new Date(dateVal);
     }
+    if (this.state?.dateTimeRange) {
+      const dateTimeRange = this.state.dateTimeRange;
+      if (dateTimeRange instanceof Date) {
+        return dateTimeRange;
+      }
+      if (typeof dateTimeRange === 'string') {
+        return new Date(dateTimeRange);
+      }
+    }
     return new Date();
   }
 

@@ -132,7 +132,12 @@ Implementation files:
 - `src/app/repeat-booking/repeat-booking.component.scss` - Styling
 - `src/app/booking-details/booking-details.component.ts` - Booking creation with repeat support
 
+## Version
+Current version: V1.1 (displayed on home screen after login)
+
 ## Recent Changes
+- 2026-01-22: Added version number (V1.1) display on landing page after login
+- 2026-01-22: Fixed AM/PM time display in Booking Summary during Modify flow (slotTime now uses 24-hour format)
 - 2026-01-22: Fixed Booking Summary for modify flow - correct sport display, single date line, proper AM/PM time formatting
 - 2026-01-22: Fixed Sports field to show actual sport (Pickleball) instead of Badminton for Pickleball modifications
 - 2026-01-22: Courts 1-18 now show in grey (unavailable) for Pickleball modifications on multi-sport courts

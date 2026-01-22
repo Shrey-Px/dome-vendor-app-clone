@@ -150,12 +150,17 @@
                     }
                 }
             }
+        }
 
-            // button.badmintonSelected,
-            // button.tableTenisSelected {
-            //     background-color: #EF2F50;
-            //     color: white;
-            // }
+        .version-info {
+            margin-top: 20px;
+            text-align: right;
+            
+            span {
+                font-size: 12px;
+                font-weight: 400;
+                color: #9CA3AF;
+            }
         }
     }
 }

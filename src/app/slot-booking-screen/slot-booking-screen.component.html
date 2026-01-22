@@ -42,8 +42,10 @@
                         <ng-select id="sport" formControlName="gameName"
                             [items]="completeVenueDetails?.venueDetails.availableGames" bindLabel="name"
                             (change)="onGameChange()" [searchable]="false" [clearable]="false" bindValue="name"
-                            placeholder="Select Sport">
+                            placeholder="Select Sport"
+                            *ngIf="!displaySportName">
                         </ng-select>
+                        <div class="sport-display" *ngIf="displaySportName">{{ displaySportName }}</div>
                     </div>
                     <div class="select-date">
                         <label class="label-name" for="date-selection">Date</label>
@@ -102,9 +104,9 @@
             <div class="game-space" [ngClass]="{ 'pickleball-layout': gameName === 'Pickleball' }">
                 <div class="svg-title" *ngFor="let field of fields">
                     <ng-container *ngIf="field.field_name !== ''">
-                        <div class="title" [class.disabled]="!field?.active"><span>{{ field.field_name }}</span></div>
+                        <div class="title" [class.disabled]="!field?.active" [class.current]="field?.isCurrent" [class.unavailable-grey]="field?.isUnavailableForPickleball"><span>{{ field.field_name }}</span></div>
                         <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" class="responsive-svg-court"
-                            [class.disabled]="!field?.active">
+                            [class.disabled]="!field?.active" [class.current]="field?.isCurrent" [class.unavailable-grey]="field?.isUnavailableForPickleball">
                             <rect class="outline" x="5" y="5" width="190" height="290" stroke="#088C4F" stroke-width="4"
                                 fill="none" />
                             <line x1="5" y1="150" x2="195" y2="150" stroke="#088C4F" stroke-width="3" />

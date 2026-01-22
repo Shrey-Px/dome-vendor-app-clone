@@ -133,6 +133,10 @@ Implementation files:
 - `src/app/booking-details/booking-details.component.ts` - Booking creation with repeat support
 
 ## Recent Changes
+- 2026-01-22: Fixed Booking Summary for modify flow - correct sport display, single date line, proper AM/PM time formatting
+- 2026-01-22: Fixed Sports field to show actual sport (Pickleball) instead of Badminton for Pickleball modifications
+- 2026-01-22: Courts 1-18 now show in grey (unavailable) for Pickleball modifications on multi-sport courts
+- 2026-01-22: Current booking court now shows orange and is excluded from court dropdown during modifications
 - 2026-01-22: Fixed modify booking for Pickleball on multi-sport courts (19-22) to show Badminton layout with courts 19-22 selectable only
 - 2026-01-20: Added day and date display to Booking Summary (e.g., "Thursday, January 22, 2026")
 - 2026-01-20: Added dynamic pricing for repeat bookings with weekday/weekend and peak/non-peak rate calculations per occurrence

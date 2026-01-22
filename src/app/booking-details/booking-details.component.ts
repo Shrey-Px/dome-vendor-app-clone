@@ -86,9 +86,37 @@ export class BookingDetailsComponent {
 
   initializeCartSelections() {
     this.cartSlots = this.buildCartSlots();
-    const sports = [...new Set(this.cartSlots.map(slot => slot.selectedSport || this.slotBookingFormData?.gameName))].filter(s => s);
-    this.detailsSummary.sport = sports.length > 0 ? sports.join(', ') : (this.slotBookingFormData?.gameName || 'Badminton');
+    
+    if (this.state?.bookingType === 'update' && this.state?.originalSport) {
+      this.detailsSummary.sport = this.state.originalSport;
+    } else {
+      const sports = [...new Set(this.cartSlots.map(slot => slot.selectedSport || this.slotBookingFormData?.gameName))].filter(s => s);
+      this.detailsSummary.sport = sports.length > 0 ? sports.join(', ') : (this.slotBookingFormData?.gameName || 'Badminton');
+    }
+    
     this.detailsSummary.date = this.formatBookingDate();
+    
+    if (this.state?.bookingType === 'update') {
+      const duration = this.slotBookingFormData?.durationValue;
+      this.detailsSummary.court = this.slotBookingFormData?.courtValue;
+      this.detailsSummary.duration = `${duration} Mins`;
+      
+      const dateTimeRange = this.state?.dateTimeRange;
+      if (dateTimeRange && typeof dateTimeRange === 'string') {
+        const match = dateTimeRange.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})-(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})$/);
+        if (match) {
+          const startDate = new Date(match[1]);
+          const endDate = new Date(match[2]);
+          if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+            const startTimeDisplay = startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const endTimeDisplay = endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            this.detailsSummary.dateTime = `${startTimeDisplay} - ${endTimeDisplay}`;
+          }
+        }
+      }
+      return;
+    }
+    
     if (this.cartSlots.length === 1) {
       const slot = this.cartSlots[0];
       this.detailsSummary.court = slot.fieldName;

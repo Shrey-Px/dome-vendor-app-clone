@@ -36,6 +36,8 @@ export class SlotBookingScreenComponent {
   slotBookingdata: any = {};
   data: any = {};
   isMultiSportPickleball: boolean = false;
+  currentBookingCourt: string = '';
+  displaySportName: string = '';
 
   slotBookingForm = new FormGroup({
     gameName: new FormControl({ value: null, disabled: false }),
@@ -61,6 +63,8 @@ export class SlotBookingScreenComponent {
           else if (this.bookingType === 'update') {
             this.slotBookingdata = this.data['slotBookingData'];
             this.isMultiSportPickleball = this.slotBookingdata?.isMultiSportPickleball || false;
+            this.currentBookingCourt = this.slotBookingdata?.courtValue || '';
+            this.displaySportName = this.slotBookingdata?.originalSport || this.slotBookingdata?.gameName || '';
             this.slotBookingForm.get('gameName')?.setValue(this.slotBookingdata?.gameName);
             this.slotBookingForm.get('slotDateValue')?.setValue(this.slotBookingdata?.slotDateValue);
             this.slotBookingForm.get('durationValue')?.setValue(this.slotBookingdata?.durationValue);
@@ -161,7 +165,14 @@ export class SlotBookingScreenComponent {
       };
       if (this.bookingType === 'update') {
         this.router.navigate(['/vision-badminton/completeYourBooking'], {
-          state: { slotBookingForm: this.domeService.slotBookingFormData, bookingId:this.slotBookingdata.bookingID, dateTimeRange: this.dateTimeRange, dayType: this.dayType, bookingType: 'update' }
+          state: { 
+            slotBookingForm: this.domeService.slotBookingFormData, 
+            bookingId: this.slotBookingdata.bookingID, 
+            dateTimeRange: this.dateTimeRange, 
+            dayType: this.dayType, 
+            bookingType: 'update',
+            originalSport: this.displaySportName || this.slotBookingdata?.originalSport || this.slotBookingdata?.gameName
+          }
         });
       }
       else {
@@ -322,18 +333,30 @@ export class SlotBookingScreenComponent {
     this.isValueSelected(duration, 'courtValue');
     this.courts = this.getAvailableFields(this.dateTimeRange, this.fields);
     
+    const multiSportCourtNames = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+    
     if (this.isMultiSportPickleball) {
-      const multiSportCourtNames = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
       this.courts = this.courts.filter((court: any) => multiSportCourtNames.includes(court.name));
+    }
+    
+    if (this.bookingType === 'update' && this.currentBookingCourt) {
+      this.courts = this.courts.filter((court: any) => court.name !== this.currentBookingCourt);
     }
     
     if (this.slotBookingForm.get('durationValue')?.getRawValue() > 0) {
       this.fields.forEach((field: any) => {
-        const match = this.courts.find((court: any) => court.name === field.field_name);
-        if (match) {
+        field.isCurrent = false;
+        field.isUnavailableForPickleball = false;
+        
+        if (this.bookingType === 'update' && field.field_name === this.currentBookingCourt) {
           field.active = true;
-        } else {
+          field.isCurrent = true;
+        } else if (this.isMultiSportPickleball && !multiSportCourtNames.includes(field.field_name) && field.field_name !== '') {
           field.active = false;
+          field.isUnavailableForPickleball = true;
+        } else {
+          const match = this.courts.find((court: any) => court.name === field.field_name);
+          field.active = !!match;
         }
       });
     }

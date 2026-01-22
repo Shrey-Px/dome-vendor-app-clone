@@ -189,8 +189,22 @@
 
                     #date-selection,
                     ng-select,
-                    .select-duration {
+                    .select-duration,
+                    .sport-display {
                         width: 60%;
+                    }
+
+                    .sport-display {
+                        font-family: 'Figtree', sans-serif;
+                        font-size: 16px;
+                        height: 46px;
+                        border: 1px solid rgba(229, 231, 235, 1);
+                        border-radius: 10px;
+                        padding: 12px;
+                        color: #6B7280;
+                        background-color: #f9fafb;
+                        display: flex;
+                        align-items: center;
                     }
 
                     input {
@@ -407,6 +421,44 @@
 
                 circle {
                     fill: #ff0000;
+                }
+            }
+
+            .current {
+                opacity: 1;
+                pointer-events: none;
+                cursor: none;
+
+                rect,
+                line {
+                    stroke: #FF8C00;
+                }
+
+                circle {
+                    fill: #FF8C00;
+                }
+
+                &.title {
+                    background: #FF8C00;
+                }
+            }
+
+            .unavailable-grey {
+                opacity: 0.4;
+                pointer-events: none;
+                cursor: none;
+
+                rect,
+                line {
+                    stroke: #9CA3AF;
+                }
+
+                circle {
+                    fill: #9CA3AF;
+                }
+
+                &.title {
+                    background: #9CA3AF;
                 }
             }
 

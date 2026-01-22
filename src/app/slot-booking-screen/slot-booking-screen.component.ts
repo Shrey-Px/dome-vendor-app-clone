@@ -74,9 +74,13 @@ export class SlotBookingScreenComponent {
             this.slotBookingForm.get('durationValue')?.disable();
             this.slotBookingForm.get('courtValue')?.enable();
             this.getGameDetails();
+            const startDate = new Date(this.slotBookingdata.startTime);
+            const hours24 = String(startDate.getHours()).padStart(2, '0');
+            const mins = String(startDate.getMinutes()).padStart(2, '0');
+            const secs = String(startDate.getSeconds()).padStart(2, '0');
             this.timeSlots = [{
-              name: (new Date(this.slotBookingdata.startTime)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              value: (new Date(this.slotBookingdata.startTime)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+              name: startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+              value: `${hours24}:${mins}:${secs}`
             }];
             this.slotBookingForm.get('slotTime')?.setValue(this.timeSlots[0].value);
             this.slotBookingForm.get('slotTime')?.disable();

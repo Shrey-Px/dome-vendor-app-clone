@@ -86,8 +86,8 @@ export class BookingDetailsComponent {
 
   initializeCartSelections() {
     this.cartSlots = this.buildCartSlots();
-    const sports = [...new Set(this.cartSlots.map(slot => slot.selectedSport || this.slotBookingFormData?.gameName))];
-    this.detailsSummary.sport = sports.join(', ');
+    const sports = [...new Set(this.cartSlots.map(slot => slot.selectedSport || this.slotBookingFormData?.gameName))].filter(s => s);
+    this.detailsSummary.sport = sports.length > 0 ? sports.join(', ') : (this.slotBookingFormData?.gameName || 'Badminton');
     this.detailsSummary.date = this.formatBookingDate();
     if (this.cartSlots.length === 1) {
       const slot = this.cartSlots[0];

@@ -35,6 +35,7 @@ export class SlotBookingScreenComponent {
   bookingType: any = '';
   slotBookingdata: any = {};
   data: any = {};
+  isMultiSportPickleball: boolean = false;
 
   slotBookingForm = new FormGroup({
     gameName: new FormControl({ value: null, disabled: false }),
@@ -59,6 +60,7 @@ export class SlotBookingScreenComponent {
           }
           else if (this.bookingType === 'update') {
             this.slotBookingdata = this.data['slotBookingData'];
+            this.isMultiSportPickleball = this.slotBookingdata?.isMultiSportPickleball || false;
             this.slotBookingForm.get('gameName')?.setValue(this.slotBookingdata?.gameName);
             this.slotBookingForm.get('slotDateValue')?.setValue(this.slotBookingdata?.slotDateValue);
             this.slotBookingForm.get('durationValue')?.setValue(this.slotBookingdata?.durationValue);
@@ -319,6 +321,12 @@ export class SlotBookingScreenComponent {
       ((this.slotBookingForm.get('durationValue')?.value) as any));
     this.isValueSelected(duration, 'courtValue');
     this.courts = this.getAvailableFields(this.dateTimeRange, this.fields);
+    
+    if (this.isMultiSportPickleball) {
+      const multiSportCourtNames = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+      this.courts = this.courts.filter((court: any) => multiSportCourtNames.includes(court.name));
+    }
+    
     if (this.slotBookingForm.get('durationValue')?.getRawValue() > 0) {
       this.fields.forEach((field: any) => {
         const match = this.courts.find((court: any) => court.name === field.field_name);

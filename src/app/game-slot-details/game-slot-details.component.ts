@@ -424,8 +424,14 @@ export class GameSlotDetailsComponent {
   }
 
   updateBooking(bookingDetails: any) {
+    const multiSportCourts = ['Court 19', 'Court 20', 'Court 21', 'Court 22'];
+    const isMultiSportPickleball = bookingDetails?.gameName === 'Pickleball' && 
+      multiSportCourts.includes(bookingDetails?.fieldName);
+    
     const slotDetails = {
-      "gameName": bookingDetails?.gameName,
+      "gameName": isMultiSportPickleball ? 'Badminton' : bookingDetails?.gameName,
+      "originalSport": bookingDetails?.gameName,
+      "isMultiSportPickleball": isMultiSportPickleball,
       "startTime": bookingDetails?.startTime,
       "courtValue": bookingDetails?.fieldName,
       "durationValue": bookingDetails?.totalDuration * 60,

@@ -1,0 +1,746 @@
+{
+  "collections": {
+    "dome_prod.Amenity": {
+      "ns": "dome_prod.Amenity",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "amenityImage",
+          "amenityName"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "amenityImage": {
+            "bsonType": "binData"
+          },
+          "amenityName": {
+            "bsonType": "string"
+          }
+        }
+      }
+    },
+    "dome_prod.AvailableGame": {
+      "ns": "dome_prod.AvailableGame",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "fieldsCount",
+          "fieldType",
+          "firstGameImageName",
+          "name",
+          "peoplePerGame",
+          "timing",
+          "venue",
+          "weekdayHourlyRate",
+          "weekdayPeakHoursHourlyRate",
+          "weekendHourlyRate",
+          "weekendPeakHoursHourlyRate"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "fieldsCount": {
+            "bsonType": "long"
+          },
+          "fieldType": {
+            "bsonType": "string"
+          },
+          "firstGameImageName": {
+            "bsonType": "string"
+          },
+          "name": {
+            "bsonType": "string"
+          },
+          "peoplePerGame": {
+            "bsonType": "long"
+          },
+          "timing": {
+            "bsonType": "object",
+            "properties": {
+              "weekdayCloseTime": {
+                "bsonType": "date"
+              },
+              "weekdayOpenTime": {
+                "bsonType": "date"
+              },
+              "weekdayPeakHoursEndTime": {
+                "bsonType": "date"
+              },
+              "weekdayPeakHoursStartTime": {
+                "bsonType": "date"
+              },
+              "weekendCloseTime": {
+                "bsonType": "date"
+              },
+              "weekendOpenTime": {
+                "bsonType": "date"
+              },
+              "weekendPeakHoursEndTime": {
+                "bsonType": "date"
+              },
+              "weekendPeakHoursStartTime": {
+                "bsonType": "date"
+              }
+            },
+            "required": [
+              "weekdayCloseTime",
+              "weekdayOpenTime",
+              "weekdayPeakHoursEndTime",
+              "weekdayPeakHoursStartTime",
+              "weekendCloseTime",
+              "weekendOpenTime",
+              "weekendPeakHoursEndTime",
+              "weekendPeakHoursStartTime"
+            ]
+          },
+          "venue": {
+            "bsonType": "objectId"
+          },
+          "weekdayHourlyRate": {
+            "bsonType": "decimal"
+          },
+          "weekdayPeakHoursHourlyRate": {
+            "bsonType": "decimal"
+          },
+          "weekendHourlyRate": {
+            "bsonType": "decimal"
+          },
+          "weekendPeakHoursHourlyRate": {
+            "bsonType": "decimal"
+          }
+        }
+      }
+    },
+    "dome_prod.Booking": {
+      "ns": "dome_prod.Booking",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "bookingDate",
+          "bookingStatus",
+          "bringYourOwnEquipment",
+          "cartId",
+          "convenienceFee",
+          "convenienceFeePercentage",
+          "costShared",
+          "currency",
+          "customerEmail",
+          "customerName",
+          "customerPhone",
+          "discount",
+          "discountPercentage",
+          "duration",
+          "endTime",
+          "fieldName",
+          "gameName",
+          "isBookedByVendor",
+          "isFirstBookingCouponApplied",
+          "isHosted",
+          "nonPeakHoursDuration",
+          "nonPeakPricePerHour",
+          "notes",
+          "numberOfPlayersRequiredForHosting",
+          "owner_id",
+          "paymentIntentId",
+          "paymentIntentStatus",
+          "paymentIntentUpdated",
+          "peakHoursDuration",
+          "peakPricePerHour",
+          "peoplePerGame",
+          "player",
+          "playerCompetancyLevel",
+          "price",
+          "priceAfterAddingConvenienceFee",
+          "priceAfterDeductingDiscount",
+          "pricePerHour",
+          "source",
+          "startTime",
+          "tax",
+          "taxPercentage",
+          "totalDuration",
+          "totalPrice",
+          "venue"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "bookingDate": {
+            "bsonType": "date"
+          },
+          "bookingStatus": {
+            "bsonType": "string"
+          },
+          "bringYourOwnEquipment": {
+            "bsonType": "bool"
+          },
+          "cartId": {
+            "bsonType": "string"
+          },
+          "convenienceFee": {
+            "bsonType": "decimal"
+          },
+          "convenienceFeePercentage": {
+            "bsonType": "decimal"
+          },
+          "costShared": {
+            "bsonType": "bool"
+          },
+          "currency": {
+            "bsonType": "string"
+          },
+          "customerEmail": {
+            "bsonType": "string"
+          },
+          "customerName": {
+            "bsonType": "string"
+          },
+          "customerPhone": {
+            "bsonType": "string"
+          },
+          "discount": {
+            "bsonType": "decimal"
+          },
+          "discountPercentage": {
+            "bsonType": "decimal"
+          },
+          "duration": {
+            "bsonType": "decimal"
+          },
+          "endTime": {
+            "bsonType": "date"
+          },
+          "fieldName": {
+            "bsonType": "string"
+          },
+          "gameName": {
+            "bsonType": "string"
+          },
+          "isBookedByVendor": {
+            "bsonType": "bool"
+          },
+          "isFirstBookingCouponApplied": {
+            "bsonType": "bool"
+          },
+          "isHosted": {
+            "bsonType": "bool"
+          },
+          "nonPeakHoursDuration": {
+            "bsonType": "decimal"
+          },
+          "nonPeakPricePerHour": {
+            "bsonType": "decimal"
+          },
+          "notes": {
+            "bsonType": "string"
+          },
+          "numberOfPlayersRequiredForHosting": {
+            "bsonType": "int"
+          },
+          "owner_id": {
+            "bsonType": "string"
+          },
+          "paymentIntentId": {
+            "bsonType": "string"
+          },
+          "paymentIntentStatus": {
+            "bsonType": "string"
+          },
+          "paymentIntentUpdated": {
+            "bsonType": "date"
+          },
+          "peakHoursDuration": {
+            "bsonType": "decimal"
+          },
+          "peakPricePerHour": {
+            "bsonType": "decimal"
+          },
+          "peoplePerGame": {
+            "bsonType": "int"
+          },
+          "player": {
+            "bsonType": "objectId"
+          },
+          "playerCompetancyLevel": {
+            "bsonType": "string"
+          },
+          "price": {
+            "bsonType": "decimal"
+          },
+          "priceAfterAddingConvenienceFee": {
+            "bsonType": "decimal"
+          },
+          "priceAfterDeductingDiscount": {
+            "bsonType": "decimal"
+          },
+          "pricePerHour": {
+            "bsonType": "decimal"
+          },
+          "source": {
+            "bsonType": "string"
+          },
+          "startTime": {
+            "bsonType": "date"
+          },
+          "tax": {
+            "bsonType": "decimal"
+          },
+          "taxPercentage": {
+            "bsonType": "decimal"
+          },
+          "totalDuration": {
+            "bsonType": "decimal"
+          },
+          "totalPrice": {
+            "bsonType": "decimal"
+          },
+          "venue": {
+            "bsonType": "objectId"
+          }
+        }
+      }
+    },
+    "dome_prod.Charge": {
+      "ns": "dome_prod.Charge",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "convenienceFeePercent",
+          "taxPercent"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "convenienceFeePercent": {
+            "bsonType": "decimal"
+          },
+          "taxPercent": {
+            "bsonType": "decimal"
+          }
+        }
+      }
+    },
+    "dome_prod.Coach": {
+      "ns": "dome_prod.Coach",
+      "jsonSchema": {
+        "bsonType": "object",
+        "properties": {}
+      }
+    },
+    "dome_prod.Coupon": {
+      "ns": "dome_prod.Coupon",
+      "jsonSchema": {
+        "bsonType": "object",
+        "properties": {}
+      }
+    },
+    "dome_prod.Employee": {
+      "ns": "dome_prod.Employee",
+      "jsonSchema": {
+        "bsonType": "object",
+        "properties": {}
+      }
+    },
+    "dome_prod.Field": {
+      "ns": "dome_prod.Field",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "availableGames",
+          "fieldNumber",
+          "fieldType"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "availableGames": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "objectId"
+            }
+          },
+          "fieldNumber": {
+            "bsonType": "long"
+          },
+          "fieldType": {
+            "bsonType": "string"
+          }
+        }
+      }
+    },
+    "dome_prod.Game": {
+      "ns": "dome_prod.Game",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "darkModeGameIcon",
+          "fieldType",
+          "gameName",
+          "lightModeGameIcon"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "darkModeGameIcon": {
+            "bsonType": "binData"
+          },
+          "fieldType": {
+            "bsonType": "string"
+          },
+          "gameName": {
+            "bsonType": "string"
+          },
+          "lightModeGameIcon": {
+            "bsonType": "binData"
+          }
+        }
+      }
+    },
+    "dome_prod.LearningContent": {
+      "ns": "dome_prod.LearningContent",
+      "jsonSchema": {
+        "bsonType": "object",
+        "properties": {}
+      }
+    },
+    "dome_prod.PlannedBooking": {
+      "ns": "dome_prod.PlannedBooking",
+      "jsonSchema": {
+        "bsonType": "object",
+        "properties": {}
+      }
+    },
+    "dome_prod.Province": {
+      "ns": "dome_prod.Province",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "cities",
+          "provinceName"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "cities": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "object",
+              "properties": {
+                "cityName": {
+                  "bsonType": "string"
+                }
+              },
+              "required": [
+                "cityName"
+              ]
+            }
+          },
+          "provinceName": {
+            "bsonType": "string"
+          }
+        }
+      }
+    },
+    "dome_prod.Venue": {
+      "ns": "dome_prod.Venue",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "about",
+          "address",
+          "amenities",
+          "eMail",
+          "fullName",
+          "holidays",
+          "isActive",
+          "isPromoted",
+          "mobileNumber",
+          "owner_id",
+          "phoneCode",
+          "stripeUserId"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "about": {
+            "bsonType": "string"
+          },
+          "address": {
+            "bsonType": "object",
+            "properties": {
+              "city": {
+                "bsonType": "string"
+              },
+              "country": {
+                "bsonType": "string"
+              },
+              "latitude": {
+                "bsonType": "double"
+              },
+              "longitude": {
+                "bsonType": "double"
+              },
+              "postCode": {
+                "bsonType": "string"
+              },
+              "province": {
+                "bsonType": "string"
+              },
+              "street": {
+                "bsonType": "string"
+              }
+            },
+            "required": [
+              "city",
+              "country",
+              "latitude",
+              "longitude",
+              "postCode",
+              "province",
+              "street"
+            ]
+          },
+          "amenities": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "objectId"
+            }
+          },
+          "eMail": {
+            "bsonType": "string"
+          },
+          "fullName": {
+            "bsonType": "string"
+          },
+          "holidays": {
+            "bsonType": "array"
+          },
+          "isActive": {
+            "bsonType": "bool"
+          },
+          "isPromoted": {
+            "bsonType": "bool"
+          },
+          "mobileNumber": {
+            "bsonType": "string"
+          },
+          "owner_id": {
+            "bsonType": "string"
+          },
+          "phoneCode": {
+            "bsonType": "string"
+          },
+          "stripeUserId": {
+            "bsonType": "string"
+          }
+        }
+      }
+    },
+    "dome_prod.VenueUser": {
+      "ns": "dome_prod.VenueUser",
+      "jsonSchema": {
+        "bsonType": "object",
+        "required": [
+          "_id",
+          "address",
+          "ageGroup",
+          "country",
+          "eMail",
+          "favouriteGames",
+          "firstName",
+          "isActive",
+          "isMobileNumberVerified",
+          "lastName",
+          "mobileNumber",
+          "owner_id",
+          "phoneCode",
+          "stripeCustomerId"
+        ],
+        "properties": {
+          "_id": {
+            "bsonType": "objectId"
+          },
+          "address": {
+            "bsonType": "object",
+            "properties": {
+              "city": {
+                "bsonType": "string"
+              },
+              "country": {
+                "bsonType": "string"
+              },
+              "province": {
+                "bsonType": "string"
+              }
+            },
+            "required": [
+              "city",
+              "country",
+              "province"
+            ]
+          },
+          "ageGroup": {
+            "bsonType": "string"
+          },
+          "country": {
+            "bsonType": "string"
+          },
+          "eMail": {
+            "bsonType": "string"
+          },
+          "favouriteGames": {
+            "bsonType": "array",
+            "items": {
+              "bsonType": "string"
+            }
+          },
+          "firstName": {
+            "bsonType": "string"
+          },
+          "isActive": {
+            "bsonType": "bool"
+          },
+          "isMobileNumberVerified": {
+            "bsonType": "bool"
+          },
+          "lastName": {
+            "bsonType": "string"
+          },
+          "mobileNumber": {
+            "bsonType": "string"
+          },
+          "owner_id": {
+            "bsonType": "string"
+          },
+          "phoneCode": {
+            "bsonType": "string"
+          },
+          "profileImage": {
+            "bsonType": "binData"
+          },
+          "stripeCustomerId": {
+            "bsonType": "string"
+          }
+        }
+      }
+    }
+  },
+  "relationships": [
+    {
+      "id": "141ff92d-f6a7-470d-9ca4-837bd2b41308",
+      "relationship": [
+        {
+          "ns": "dome_prod.Venue",
+          "cardinality": 1,
+          "fields": [
+            "amenities"
+          ]
+        },
+        {
+          "ns": "dome_prod.Amenity",
+          "cardinality": 1,
+          "fields": [
+            "_id"
+          ]
+        }
+      ],
+      "isInferred": true
+    },
+    {
+      "id": "e7530420-44c2-4f39-825c-41e3abd4e27d",
+      "relationship": [
+        {
+          "ns": "dome_prod.Field",
+          "cardinality": 1,
+          "fields": [
+            "availableGames"
+          ]
+        },
+        {
+          "ns": "dome_prod.AvailableGame",
+          "cardinality": 1,
+          "fields": [
+            "_id"
+          ]
+        }
+      ],
+      "isInferred": true
+    },
+    {
+      "id": "59cd9978-3b09-483d-b36f-26f4f1101eae",
+      "relationship": [
+        {
+          "ns": "dome_prod.AvailableGame",
+          "cardinality": 1,
+          "fields": [
+            "venue"
+          ]
+        },
+        {
+          "ns": "dome_prod.Venue",
+          "cardinality": 1,
+          "fields": [
+            "_id"
+          ]
+        }
+      ],
+      "isInferred": true
+    },
+    {
+      "id": "623c69d3-e6b8-4b1d-8e90-74daeb7e3ff2",
+      "relationship": [
+        {
+          "ns": "dome_prod.Booking",
+          "cardinality": 1,
+          "fields": [
+            "venue"
+          ]
+        },
+        {
+          "ns": "dome_prod.Venue",
+          "cardinality": 1,
+          "fields": [
+            "_id"
+          ]
+        }
+      ],
+      "isInferred": true
+    },
+    {
+      "id": "8e6f0cf0-cbdc-45dd-ac2e-769c2d22d793",
+      "relationship": [
+        {
+          "ns": "dome_prod.Booking",
+          "cardinality": 1,
+          "fields": [
+            "player"
+          ]
+        },
+        {
+          "ns": "dome_prod.VenueUser",
+          "cardinality": 1,
+          "fields": [
+            "_id"
+          ]
+        }
+      ],
+      "isInferred": true
+    }
+  ]
+}

@@ -136,6 +136,10 @@ Implementation files:
 Current version: V1.1 (displayed on home screen after login)
 
 ## Recent Changes
+- 2026-02-11: Updated facility ID from 6952c1164b0c31653daf31ef to 6984b67bad614abe53db2a4d to match mobile app
+- 2026-02-11: Updated owner_id in booking payload to 6984b70859805829332419ba (new venue owner)
+- 2026-02-11: Added paymentIntentId and paymentIntentUpdated fields to booking creation payload (required by new schema)
+- 2026-02-11: Changed notes field from null to empty string to match required schema type
 - 2026-01-22: Added version number (V1.1) display on landing page after login
 - 2026-01-22: Fixed AM/PM time display in Booking Summary during Modify flow (slotTime now uses 24-hour format)
 - 2026-01-22: Fixed Booking Summary for modify flow - correct sport display, single date line, proper AM/PM time formatting

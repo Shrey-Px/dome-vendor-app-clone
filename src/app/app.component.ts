@@ -34,7 +34,7 @@ export class AppComponent {
     //     next: (res:any) => { this.venueList = res },
     //     error: (err:any) => { console.error('Error:', err) }
     //   });
-    this.domeService.venueDetails('6952c1164b0c31653daf31ef').subscribe({
+    this.domeService.venueDetails('6984b67bad614abe53db2a4d').subscribe({
       next: (res: any) => {
         this.venue = res;
         this.domeService.setVenueDetails(this.venue);

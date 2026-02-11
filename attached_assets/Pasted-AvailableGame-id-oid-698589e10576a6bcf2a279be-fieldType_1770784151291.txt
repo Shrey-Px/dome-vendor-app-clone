@@ -1,0 +1,113 @@
+AvailableGame:
+
+{
+  "_id": {
+    "$oid": "698589e10576a6bcf2a279be"
+  },
+  "fieldType": "Court",
+  "fieldsCount": {
+    "$numberLong": "22"
+  },
+  "firstGameImageName": "Everyday Badminton-Badminton-FirstImage.jpeg",
+  "name": "Badminton",
+  "peoplePerGame": {
+    "$numberLong": "6"
+  },
+  "timing": {
+    "weekdayCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayOpenTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    },
+    "weekdayPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayPeakHoursStartTime": {
+      "$date": "2020-02-02T17:00:00.000Z"
+    },
+    "weekendCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendOpenTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    },
+    "weekendPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendPeakHoursStartTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    }
+  },
+  "venue": {
+    "$oid": "6984b67bad614abe53db2a4d"
+  },
+  "weekdayHourlyRate": {
+    "$numberDecimal": "20.00"
+  },
+  "weekdayPeakHoursHourlyRate": {
+    "$numberDecimal": "30.00"
+  },
+  "weekendHourlyRate": {
+    "$numberDecimal": "30.00"
+  },
+  "weekendPeakHoursHourlyRate": {
+    "$numberDecimal": "30.00"
+  }
+}
+
+{
+  "_id": {
+    "$oid": "698589a50576a6bcf2a279bb"
+  },
+  "fieldType": "Court",
+  "fieldsCount": {
+    "$numberLong": "2"
+  },
+  "firstGameImageName": "Everyday Badminton-Pickleball-FirstImage.jpeg",
+  "name": "Pickleball",
+  "peoplePerGame": {
+    "$numberLong": "4"
+  },
+  "timing": {
+    "weekdayCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayOpenTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    },
+    "weekdayPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayPeakHoursStartTime": {
+      "$date": "2020-02-02T17:00:00.000Z"
+    },
+    "weekendCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendOpenTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    },
+    "weekendPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendPeakHoursStartTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    }
+  },
+  "venue": {
+    "$oid": "6984b67bad614abe53db2a4d"
+  },
+  "weekdayHourlyRate": {
+    "$numberDecimal": "25.00"
+  },
+  "weekdayPeakHoursHourlyRate": {
+    "$numberDecimal": "35.00"
+  },
+  "weekendHourlyRate": {
+    "$numberDecimal": "35.00"
+  },
+  "weekendPeakHoursHourlyRate": {
+    "$numberDecimal": "35.00"
+  }
+}

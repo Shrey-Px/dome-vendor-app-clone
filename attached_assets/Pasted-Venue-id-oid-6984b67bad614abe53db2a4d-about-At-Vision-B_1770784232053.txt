@@ -1,0 +1,173 @@
+Venue: 
+
+{
+  "_id": {
+    "$oid": "6984b67bad614abe53db2a4d"
+  },
+  "about": "At Vision Badminton, we are dedicated to helping you improve your game. Whether you're a beginner or a high-performance player, our team of experienced coaches can help you reach your full potential. With state-of-the-art facilities and a variety of training programs, we're here to help you achieve your badminton goals.\n\n__Badminton Court Rental Price__\n\nMonday - Friday\n9:00 AM - 5:00 PM     CAD 20 / Hour\n5:00 PM - 12:00 AM   CAD 30 / Hour\n\nSaturday - Sunday - Holidays\n9:00 AM - 12:00 AM   CAD 30 / Hour\n\n__Pickleball Court Rental Price__\n\nMonday - Friday\n12:00 PM - 5:00 PM     CAD 25 / Hour\n5:00 PM  - 12:00 AM   CAD 35 / Hour\n\nSaturday - Sunday - Holidays\n12:00 PM  - 12:00 AM CAD 35 / Hour",
+  "amenities": [
+    {
+      "$oid": "6572af555a12428acbfaac29"
+    },
+    {
+      "$oid": "6572af555a12428acbfaac2a"
+    },
+    {
+      "$oid": "6572af555a12428acbfaac28"
+    }
+  ],
+  "eMail": "vinay.k@dafloinnovations.com",
+  "fullName": "Vision Badminton",
+  "isActive": true,
+  "isPromoted": false,
+  "mobileNumber": "6476710074",
+  "owner_id": "6984b70859805829332419ba",
+  "phoneCode": "+1",
+  "stripeUserId": "acct_1S9TwzRtAxc1FJMK",
+  "holidays": [],
+  "address": {
+    "city": "Scarborough",
+    "country": "Canada",
+    "latitude": 23,
+    "longitude": -56,
+    "postCode": "M1L4S7",
+    "province": "Ontario",
+    "street": "1020 Birchmount Rd"
+  }
+}
+
+AvailableGame:
+
+{
+  "_id": {
+    "$oid": "698589e10576a6bcf2a279be"
+  },
+  "fieldType": "Court",
+  "fieldsCount": {
+    "$numberLong": "22"
+  },
+  "firstGameImageName": "Everyday Badminton-Badminton-FirstImage.jpeg",
+  "name": "Badminton",
+  "peoplePerGame": {
+    "$numberLong": "6"
+  },
+  "timing": {
+    "weekdayCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayOpenTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    },
+    "weekdayPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayPeakHoursStartTime": {
+      "$date": "2020-02-02T17:00:00.000Z"
+    },
+    "weekendCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendOpenTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    },
+    "weekendPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendPeakHoursStartTime": {
+      "$date": "2020-02-02T09:00:00.000Z"
+    }
+  },
+  "venue": {
+    "$oid": "6984b67bad614abe53db2a4d"
+  },
+  "weekdayHourlyRate": {
+    "$numberDecimal": "20.00"
+  },
+  "weekdayPeakHoursHourlyRate": {
+    "$numberDecimal": "30.00"
+  },
+  "weekendHourlyRate": {
+    "$numberDecimal": "30.00"
+  },
+  "weekendPeakHoursHourlyRate": {
+    "$numberDecimal": "30.00"
+  }
+}
+
+{
+  "_id": {
+    "$oid": "698589a50576a6bcf2a279bb"
+  },
+  "fieldType": "Court",
+  "fieldsCount": {
+    "$numberLong": "2"
+  },
+  "firstGameImageName": "Everyday Badminton-Pickleball-FirstImage.jpeg",
+  "name": "Pickleball",
+  "peoplePerGame": {
+    "$numberLong": "4"
+  },
+  "timing": {
+    "weekdayCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayOpenTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    },
+    "weekdayPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekdayPeakHoursStartTime": {
+      "$date": "2020-02-02T17:00:00.000Z"
+    },
+    "weekendCloseTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendOpenTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    },
+    "weekendPeakHoursEndTime": {
+      "$date": "2020-02-02T00:00:00.000Z"
+    },
+    "weekendPeakHoursStartTime": {
+      "$date": "2020-02-02T12:00:00.000Z"
+    }
+  },
+  "venue": {
+    "$oid": "6984b67bad614abe53db2a4d"
+  },
+  "weekdayHourlyRate": {
+    "$numberDecimal": "25.00"
+  },
+  "weekdayPeakHoursHourlyRate": {
+    "$numberDecimal": "35.00"
+  },
+  "weekendHourlyRate": {
+    "$numberDecimal": "35.00"
+  },
+  "weekendPeakHoursHourlyRate": {
+    "$numberDecimal": "35.00"
+  }
+}
+
+
+Field:
+
+{
+  "_id": {
+    "$oid": "698589e10576a6bcf2a279d2"
+  },
+  "availableGames": [
+    {
+      "$oid": "698589e10576a6bcf2a279be"
+    },
+    {
+      "$oid": "698589a50576a6bcf2a279bb"
+    }
+  ],
+  "fieldNumber": {
+    "$numberLong": "20"
+  },
+  "fieldType": "Court"
+}
+

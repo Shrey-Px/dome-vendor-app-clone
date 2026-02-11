@@ -16,7 +16,7 @@ export class DomeServiceService {
   private gameSlotDataDetails = new BehaviorSubject<any>(null);
   gameSlotDataDetails$ = this.gameSlotDataDetails.asObservable();
   private allowed = false;
-  venueId = '6952c1164b0c31653daf31ef';
+  venueId = '6984b67bad614abe53db2a4d';
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
